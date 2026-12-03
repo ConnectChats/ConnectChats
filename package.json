@@ -1,0 +1,17 @@
+{
+    "name": "connectchats-core",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
+        "test": "vitest run",
+        "digest": "node scripts/digest.mjs"
+    },
+    "devDependencies": {
+        "@cloudflare/workers-types": "^5.20261109.1",
+        "@types/node": "^24.9.0",
+        "postgres": "^3.4.7",
+        "typescript": "^5.9.3",
+        "vitest": "^3.2.4"
+    }
+}

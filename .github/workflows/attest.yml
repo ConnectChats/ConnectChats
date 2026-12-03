@@ -1,0 +1,35 @@
+name: Attest
+
+# Archives the code of each commit on main and attests that the archive was built here, from this repository.
+# README.md, "Checking it", says how to verify one.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  attest:
+    # GitHub attests for a private repository only on its enterprise tier: nothing to do until this one is public.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: git archive --format=tar --prefix=connectchats-core/ -o connectchats-core.tar HEAD crypto.ts gateway worker
+      - run: |
+          {
+            echo "commit: $GITHUB_SHA"
+            echo "digest (npm run digest): $(node scripts/digest.mjs)"
+            echo "archive sha256: $(sha256sum connectchats-core.tar | cut -d' ' -f1)"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: connectchats-core.tar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: connectchats-core
+          path: connectchats-core.tar

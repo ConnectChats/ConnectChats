@@ -1,0 +1,16 @@
+{
+    // crypto.ts, the gateway half and the tests, as Node runs them: no build step, so only erasable syntax.
+    "compilerOptions": {
+        "target": "ES2023",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "strict": true,
+        "noEmit": true,
+        "allowImportingTsExtensions": true,
+        "erasableSyntaxOnly": true,
+        "verbatimModuleSyntax": true,
+        "skipLibCheck": true,
+        "types": ["node"]
+    },
+    "include": ["crypto.ts", "gateway", "test"]
+}

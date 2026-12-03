@@ -1,0 +1,17 @@
+{
+    // crypto.ts and the Worker half, with the types of the runtime they run in (Cloudflare Workers).
+    "compilerOptions": {
+        "target": "ES2023",
+        "lib": ["ES2023"],
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "strict": true,
+        "noEmit": true,
+        "allowImportingTsExtensions": true,
+        "erasableSyntaxOnly": true,
+        "verbatimModuleSyntax": true,
+        "skipLibCheck": true,
+        "types": ["@cloudflare/workers-types"]
+    },
+    "include": [".", "../crypto.ts"]
+}
