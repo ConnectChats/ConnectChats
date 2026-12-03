@@ -230,7 +230,8 @@ export class Pruner {
         for (const [db, tables] of this.dirty) {
             for (const table of tables) {
                 try {
-                    await db.unsafe(`vacuum ${table}`)
+                    // The table's name goes in as an identifier, quoted by the driver, never as text.
+                    await db`vacuum ${db(table)}`
                     tables.delete(table)
                 } catch (err) {
                     log("vacuum_failed", { table, error: errorCode(err) })
