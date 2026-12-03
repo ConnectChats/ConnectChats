@@ -14,13 +14,15 @@ ConnectChats promises this:
 
 > Stored messages are encrypted with a key that only your passkey can unlock. We keep no copy of that key, so we cannot read your stored messages.
 
+The promise is for accounts protected by a passkey. An account can also be used without one; the service then keeps its key, as [Opening](#opening) describes.
+
 This repository is the server code behind that sentence. The rest of the service (the dashboard, the tools for AI apps, accounts, infrastructure) is in a private repository, which includes this one as a git submodule at a fixed commit and calls it. The code here is the code the service runs, not a copy written for show.
 
 The promise is about text at rest. It is not end-to-end encryption, and the section [When text is readable](#when-text-is-readable) lists where the server does see text.
 
 ## How it works
 
-Every user has a **data key**: an X25519 private key. The server stores the public half. The private half is created in the browser and stored on the server only wrapped with a key that comes from the user's passkey (WebAuthn PRF), which never leaves the user's device. The browser code that does this is part of the dashboard and is not in this repository.
+Every user has a **data key**: an X25519 private key. The server stores the public half. The private half is created in the browser and stored on the server only wrapped with a key that comes from the user's passkey (WebAuthn PRF), which never leaves the user's device. Accounts without a passkey are the exception (see [Opening](#opening)). The browser code that does this is part of the dashboard and is not in this repository.
 
 Two services use the code here:
 
@@ -63,6 +65,7 @@ Some bridges keep message text in tables of their own: the history a phone hands
 
 - **The dashboard.** At sign-in the browser unwraps the data key with the passkey and sends it to the Worker over TLS. The Worker does not store it. It returns it to the browser inside the session cookie, sealed with AES-256-GCM under a key derived from a server secret (`worker/session.ts`). Each later request brings the cookie back.
 - **AI apps.** When a user connects an AI app, the server keeps a copy of the data key for that app, encrypted so that only the app's access token unlocks it. This part is done by Cloudflare's OAuth library and is not in this repository.
+- **Accounts without a passkey.** A user whose browser cannot make a passkey, or who chooses not to, can let the service keep their data key. It is created on the server and stored wrapped with AES-256-GCM under a key derived from a server secret, bound to the account id (`worker/server-key.ts`). Proving the account's email address opens it. Such a user can later protect the account with a passkey: a new data key is then made in the browser, and the stored copy and everything sealed for the old key are deleted.
 
 ## When text is readable
 
@@ -70,7 +73,7 @@ The promise covers stored text. These are its limits on the servers this code ru
 
 1. **While a message arrives or is sent.** The bridge is the chat app's client, so the message is in plain text in the backend's memory until it is sealed. The history a phone hands over at linking stays in the bridge's own tables until the import is over. A file to keep, or a voice message to transcribe, waits unsealed in our storage until that is done.
 2. **While it is used.** The Worker opens text to show it in the dashboard or to give it to an AI app. What a tool returns goes to that AI app's provider. A voice message that a user has transcribed is sent to a speech-to-text provider.
-3. **While a session lasts, the server can open that user's data key.** Whoever holds the server's session secret and a user's session cookie, or an AI app's token, can derive the data key. Between sessions the server holds nothing that opens it. The demo accounts we show to reviewers are the exception: the service keeps their keys.
+3. **While a session lasts, the server can open that user's data key.** Whoever holds the server's session secret and a user's session cookie, or an AI app's token, can derive the data key. Between sessions the server holds nothing that opens it. Two kinds of accounts are the exception, and for them the service keeps the key: the demo accounts we show to reviewers, and accounts whose users chose to have no passkey (`worker/server-key.ts`). Whoever holds the server secret and the database can open those accounts' stored text at any time.
 4. **Not everything is sealed.** Chat names, contact names, profile pictures, message times, message kinds, and the size and type of files are stored as they are.
 5. **A changed server is out of scope.** An operator who changes the running code can capture the keys of users who are active. The design protects stored data, for instance a copied database or a lost backup. It does not protect against the service itself turning hostile.
 
@@ -109,6 +112,7 @@ What this does not prove: the reported commit and digest are the service's own w
 crypto.ts              keys, epochs, sealing and opening of text and files, in TypeScript
 worker/opener.ts       opens text with the data key
 worker/session.ts      the session cookie that carries the sealed data key
+worker/server-key.ts   the stored data key of accounts without a passkey
 worker/activity.ts     sealing of the activity log
 worker/files.ts        keys of kept files, and download links
 test/                  tests of the above
