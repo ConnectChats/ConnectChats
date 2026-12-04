@@ -1,4 +1,4 @@
-# ConnectChats — Search and summarize your chats in ChatGPT, Gemini, or Claude Code
+# Search and summarize your chats in ChatGPT, Gemini, or Claude Code
 
 ConnectChats is a plugin for your AI assistant. Link WhatsApp, Telegram, or Slack, choose which chats to share, and ask what you missed. Your assistant can find a decision buried in a group chat or draft a reply for you to approve.
 
