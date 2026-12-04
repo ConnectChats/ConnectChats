@@ -5,7 +5,7 @@ package main
 import (
 	"fmt"
 
-	core "github.com/Qualtir/connectchats-core/go"
+	core "github.com/ConnectChats/ConnectChats/go"
 )
 
 func main() { fmt.Println(core.Digest()) }

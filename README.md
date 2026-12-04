@@ -89,8 +89,8 @@ npm run digest                      # the Worker's digest
 Check that a commit's code was built here by GitHub Actions from this repository. Each commit on `main` is archived and attested ([artifact attestations](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations)):
 
 ```sh
-git archive --format=tar --prefix=connectchats-core/ -o connectchats-core.tar <commit> crypto.ts gateway worker go
-gh attestation verify connectchats-core.tar --repo Qualtir/connectchats-core
+git archive --format=tar --prefix=connectchats-core/ -o connectchats-core.tar <commit> crypto.ts worker go
+gh attestation verify connectchats-core.tar --repo ConnectChats/ConnectChats
 ```
 
 What this does not prove: the reported commit and digest are the service's own word. Nothing here lets an outsider verify which code a server runs, and the private code around this repository is not public. Read this repository as a precise, checkable description of the design, and as a commitment that can be compared with what the service reports.

@@ -1,4 +1,4 @@
-module github.com/Qualtir/connectchats-core/go
+module github.com/ConnectChats/ConnectChats/go
 
 go 1.26.0
 

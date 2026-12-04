@@ -12,7 +12,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/Qualtir/connectchats-core/go/seal"
+	"github.com/ConnectChats/ConnectChats/go/seal"
 )
 
 // NoKeyMessage is what a caller is told when the account has no data key. The Worker goes by the reason
