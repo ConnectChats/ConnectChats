@@ -1,4 +1,17 @@
-# ConnectChats core
+# ConnectChats — Search and summarize your chats in ChatGPT, Gemini, or Claude Code
+
+ConnectChats is a plugin for your AI assistant. Link WhatsApp, Telegram, or Slack, choose which chats to share, and ask what you missed. Your assistant can find a decision buried in a group chat or draft a reply for you to approve.
+
+<a href="https://connectchats.com/app/demo">
+  <picture>
+    <source media="(max-width: 620px)" srcset="docs/images/connectchats-in-ai-mobile.png">
+    <img src="docs/images/connectchats-in-ai.png" alt="Examples from one sample WhatsApp group. ChatGPT uses ConnectChats to summarize the release, Gemini uses @ConnectChats to find the demo time, and Claude Code uses ConnectChats over MCP to look up who owns the release notes.">
+  </picture>
+</a>
+
+**[Try the sample WhatsApp account](https://connectchats.com/app/demo)** · [Set up your AI assistant](https://connectchats.com/setup.md) · [Watch the ChatGPT demo](https://connectchats.com/demo/connectchats-chatgpt.mp4)
+
+## The public encryption core
 
 The code that encrypts stored messages in [ConnectChats](https://connectchats.com), published so that anyone can read how it works.
 
