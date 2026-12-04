@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go/go.mod
-      - run: git archive --format=tar --prefix=connectchats-core/ -o connectchats-core.tar HEAD crypto.ts gateway worker go
+      - run: git archive --format=tar --prefix=connectchats-core/ -o connectchats-core.tar HEAD crypto.ts worker go
       - run: |
           {
             echo "commit: $GITHUB_SHA"

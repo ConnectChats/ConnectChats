@@ -1,5 +1,5 @@
 {
-    // crypto.ts, the gateway half and the tests, as Node runs them: no build step, so only erasable syntax.
+    // crypto.ts and the tests, as Node runs them: no build step, so only erasable syntax.
     "compilerOptions": {
         "target": "ES2023",
         "module": "NodeNext",
@@ -12,5 +12,5 @@
         "skipLibCheck": true,
         "types": ["node"]
     },
-    "include": ["crypto.ts", "gateway", "test"]
+    "include": ["crypto.ts", "test"]
 }

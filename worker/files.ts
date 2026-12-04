@@ -1,6 +1,6 @@
 // Opening a kept file, and the short-lived links that download one.
 //
-// A file is sealed with a key of its own (gateway/seal.ts sealFile), and that key is sealed for the user. Once the
+// A file is sealed with a key of its own (go/seal SealFile), and that key is sealed for the user. Once the
 // user's data key has opened the file's key, the file is read with openBytes or openBytesStream (crypto.ts).
 
 import { base64url, fromBase64url } from "./session.ts"

@@ -1,8 +1,9 @@
-// Encryption of stored message and draft text, shared by the gateway (Node), which seals, and the
-// Worker (workerd), which opens. WebCrypto only. Every string is base64url without padding.
+// Encryption of stored message and draft text. The backend seals, in Go (go/seal, which must match this
+// file byte for byte), and the Worker (workerd) opens with what is here. WebCrypto only. Every string is
+// base64url without padding.
 //
 // A user's data key is an X25519 private key that only their passkey unlocks; the server keeps the
-// public half. The gateway seals with an epoch: an ephemeral X25519 pair whose shared secret with the
+// public half. The backend seals with an epoch: an ephemeral X25519 pair whose shared secret with the
 // user's public key gives an AES-256-GCM key. The ephemeral public key is stored, the private half is
 // dropped, so only the data key can derive that AES key again.
 
