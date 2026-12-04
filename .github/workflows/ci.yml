@@ -21,3 +21,11 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run digest
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go/go.mod
+      # The Go tests open with crypto.ts what Go sealed, so they need the node set up above.
+      - run: go vet ./... && go test ./...
+        working-directory: go
+      - run: go run ./cmd/digest
+        working-directory: go

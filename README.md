@@ -59,6 +59,22 @@ A message sent through ConnectChats stays in Synapse until the bridge reports th
 - **The dashboard.** At sign-in the browser unwraps the data key with the passkey and sends it to the Worker over TLS. The Worker does not store it. It returns it to the browser inside the session cookie, sealed with AES-256-GCM under a key derived from a server secret (`worker/session.ts`). Each later request brings the cookie back.
 - **AI apps.** When a user connects an AI app, the server keeps a copy of the data key for that app, encrypted so that only the app's access token unlocks it. This part is done by Cloudflare's OAuth library and is not in this repository.
 
+## The Go half
+
+`go/` holds the same sealing in Go, for a backend that is to replace the Node gateway. In it the bridges write
+sealed messages straight to the database and no Matrix homeserver runs, so a message is never stored in plain
+text on its way in. As of this commit that backend is not in production: the service still runs the gateway
+described above.
+
+- `go/seal` seals text and files exactly as `crypto.ts` does. Its tests seal in Go and open with `crypto.ts`,
+  and the other way round, so the two cannot drift apart unnoticed.
+- `go/epochs` is `gateway/epochs.ts`.
+- `go/prune` names the bridge tables that hold message text, as `gateway/prune-tables.ts` does. The bridge's own
+  process deletes from them; that code is not in this repository.
+- `go/digest.go` gives the digest a Go service reports, over every Go file here that a service runs.
+
+The Worker stays in TypeScript and opens what either half sealed.
+
 ## When text is readable
 
 The promise covers stored text. These are its limits on the servers this code runs on. The dashboard in the browser is outside this repository; the privacy policy says what it collects.
@@ -77,6 +93,7 @@ Run the tests:
 npm ci
 npm run typecheck
 npm test
+(cd go && go test ./...)
 ```
 
 Compare what runs in production with this repository. The service reports the commit of this repository each of its two parts was built from, and a digest of the files it runs:
@@ -90,9 +107,11 @@ npm run digest
 Check that a commit's code was built here by GitHub Actions from this repository. Each commit on `main` is archived and attested ([artifact attestations](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations)):
 
 ```sh
-git archive --format=tar --prefix=connectchats-core/ -o connectchats-core.tar <commit> crypto.ts gateway worker
+git archive --format=tar --prefix=connectchats-core/ -o connectchats-core.tar <commit> crypto.ts gateway worker go
 gh attestation verify connectchats-core.tar --repo Qualtir/connectchats-core
 ```
+
+A service built from the Go half reports the digest of `go/`, which `go run ./cmd/digest` prints in that directory of a checkout.
 
 What this does not prove: the reported commit and digest are the service's own word. Nothing here lets an outsider verify which code a server runs, and the private code around this repository is not public. Read this repository as a precise, checkable description of the design, and as a commitment that can be compared with what the service reports.
 
@@ -111,6 +130,11 @@ worker/session.ts      the session cookie that carries the sealed data key
 worker/activity.ts     sealing of the activity log
 worker/files.ts        keys of kept files, and download links
 test/                  tests of the above
+go/seal/               sealing of text and files, in Go
+go/epochs/             the epoch each user's new text is sealed with, in Go
+go/prune/              which bridge tables hold message text, for the Go backend
+go/digest.go           the digest a Go service reports
+go/cmd/digest/         prints that digest for a checkout
 ```
 
 The database and the logger are passed in by the service. Nothing here reads configuration, opens a connection or knows an address.
