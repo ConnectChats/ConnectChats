@@ -1,5 +1,22 @@
 # Search and summarize your chats in ChatGPT, Gemini, or Claude Code
 
+[![CI](https://github.com/ConnectChats/ConnectChats/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ConnectChats/ConnectChats/actions/workflows/ci.yml)
+[![Attested builds](https://github.com/ConnectChats/ConnectChats/actions/workflows/attest.yml/badge.svg?branch=main)](https://github.com/ConnectChats/ConnectChats/attestations)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ConnectChats/ConnectChats/badge)](https://scorecard.dev/viewer/?uri=github.com/ConnectChats/ConnectChats)
+[![Go version](https://img.shields.io/github/go-mod/go-version/ConnectChats/ConnectChats?filename=go%2Fgo.mod&logo=go&logoColor=white)](go/go.mod)
+[![TypeScript](https://img.shields.io/badge/TypeScript-WebCrypto-3178C6?logo=typescript&logoColor=white)](crypto.ts)
+[![Encryption](https://img.shields.io/badge/encryption-X25519%20%C2%B7%20AES--256--GCM-2ea44f?logo=letsencrypt&logoColor=white)](#how-it-works)
+[![License](https://img.shields.io/badge/license-source--available-lightgrey)](#license)
+
+[![GitHub stars](https://img.shields.io/github/stars/ConnectChats/ConnectChats?style=social)](https://github.com/ConnectChats/ConnectChats/stargazers)
+[![Last commit](https://img.shields.io/github/last-commit/ConnectChats/ConnectChats)](https://github.com/ConnectChats/ConnectChats/commits/main)
+[![Commit activity](https://img.shields.io/github/commit-activity/m/ConnectChats/ConnectChats)](https://github.com/ConnectChats/ConnectChats/pulse)
+[![Website](https://img.shields.io/website?url=https%3A%2F%2Fconnectchats.com&label=connectchats.com)](https://connectchats.com)
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/ConnectChats/ConnectChats?quickstart=1)
+
+Opens this repository in a cloud environment with Go and Node ready, to run the tests and the digests described in [Checking it](#checking-it).
+
 ConnectChats is a plugin for your AI assistant. Link WhatsApp, Telegram, or Slack, choose which chats to share, and ask what you missed. Your assistant can find a decision buried in a group chat or draft a reply for you to approve.
 
 [![Connect all your chats to your AI. ChatGPT is selected beside Claude and Gemini. Asked where Sophie said to meet, it answers “Café Lumen, by the window.”](docs/images/connectchats-cover.png)](https://connectchats.com/app/demo)

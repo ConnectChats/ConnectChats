@@ -1,0 +1,17 @@
+{
+  "name": "connectchats-core",
+  "image": "mcr.microsoft.com/devcontainers/go:1.26",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "24" },
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "postCreateCommand": "npm ci && (cd go && go mod download)",
+  "customizations": {
+    "vscode": {
+      "extensions": ["golang.go", "vitest.explorer"]
+    },
+    "codespaces": {
+      "openFiles": ["README.md"]
+    }
+  }
+}
