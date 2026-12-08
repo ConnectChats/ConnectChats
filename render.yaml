@@ -1,10 +1,11 @@
-# Render Blueprint for the "Deploy to Render" button in README.md: the MVP and a Postgres database.
-# Render's free Postgres is deleted after 30 days; pick a paid plan to keep your messages.
+# Render Blueprint for the "Deploy to Render" button in README.md: ConnectChats self-hosted and its Postgres.
+# Starter plans, because WhatsApp and Telegram stay connected only while the instance runs: a free web service
+# sleeps when idle, and a free database is deleted after 30 days.
 services:
   - type: web
     name: connectchats
     runtime: docker
-    plan: free
+    plan: starter
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /healthz
@@ -17,11 +18,13 @@ services:
         generateValue: true
       - key: ACCESS_TOKEN
         generateValue: true
-      - key: TELEGRAM_BOT_TOKEN
+      - key: TELEGRAM_API_ID
+        sync: false
+      - key: TELEGRAM_API_HASH
         sync: false
 
 databases:
   - name: connectchats-db
-    plan: free
+    plan: basic-256mb
     databaseName: connectchats
     user: connectchats

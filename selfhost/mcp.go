@@ -11,10 +11,10 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-const version = "0.1.0"
+const version = "0.2.0"
 
 type listChatsIn struct {
-	Network string `json:"network,omitempty" jsonschema:"only chats of this network, for example telegram"`
+	Network string `json:"network,omitempty" jsonschema:"only chats of this network: whatsapp, telegram or slack"`
 	Limit   int    `json:"limit,omitempty" jsonschema:"how many chats, 50 when left out, at most 200"`
 }
 type listChatsOut struct {
@@ -49,7 +49,7 @@ func clamp(n, def, max int) int {
 // newMCPServer gives the tools an AI app uses: read-only, over the chats this instance stores.
 func newMCPServer(store *Store, searchScan int) *mcp.Server {
 	s := mcp.NewServer(&mcp.Implementation{Name: "connectchats", Title: "ConnectChats", Version: version}, &mcp.ServerOptions{
-		Instructions: "ConnectChats gives read access to the user's chats (Telegram groups and channels their bot is in). " +
+		Instructions: "ConnectChats gives read access to the user's chats in WhatsApp, Telegram and Slack. " +
 			"Call list_chats first to find a chat_id, then read_chat or search_messages. Times are UTC.",
 	})
 	readOnly := &mcp.ToolAnnotations{ReadOnlyHint: true}

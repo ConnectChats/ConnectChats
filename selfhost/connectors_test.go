@@ -1,0 +1,85 @@
+package main
+
+import (
+	"testing"
+	"time"
+
+	"github.com/gotd/td/tg"
+	"go.mau.fi/whatsmeow/proto/waE2E"
+	"google.golang.org/protobuf/proto"
+)
+
+func TestWhatsAppText(t *testing.T) {
+	cases := map[string]*waE2E.Message{
+		"hello":                     {Conversation: proto.String("hello")},
+		"see you there":             {ExtendedTextMessage: &waE2E.ExtendedTextMessage{Text: proto.String("see you there")}},
+		"[photo] the view":          {ImageMessage: &waE2E.ImageMessage{Caption: proto.String("the view")}},
+		"[photo]":                   {ImageMessage: &waE2E.ImageMessage{}},
+		"[voice message]":           {AudioMessage: &waE2E.AudioMessage{PTT: proto.Bool(true)}},
+		"[file plan.pdf] read this": {DocumentMessage: &waE2E.DocumentMessage{FileName: proto.String("plan.pdf"), Caption: proto.String("read this")}},
+		"[poll: Where?]":            {PollCreationMessageV3: &waE2E.PollCreationMessage{Name: proto.String("Where?")}},
+		"":                          {ReactionMessage: &waE2E.ReactionMessage{Text: proto.String("👍")}},
+	}
+	for want, m := range cases {
+		if got := waText(m); got != want {
+			t.Errorf("waText = %q, want %q", got, want)
+		}
+	}
+}
+
+func TestTelegramIncoming(t *testing.T) {
+	e := tg.Entities{
+		Users:    map[int64]*tg.User{1: {ID: 1, FirstName: "Sophie", LastName: "M"}, 2: {ID: 2, Username: "ben"}},
+		Chats:    map[int64]*tg.Chat{10: {ID: 10, Title: "Trip"}},
+		Channels: map[int64]*tg.Channel{20: {ID: 20, Title: "News", Broadcast: true}},
+	}
+	cases := []struct {
+		name                         string
+		msg                          tg.MessageClass
+		ok                           bool
+		chat, title, sender, text, k string
+	}{
+		{"private incoming", &tg.Message{ID: 5, Date: 1765000000, PeerID: &tg.PeerUser{UserID: 1}, Message: "Café Lumen"},
+			true, "tg:u1", "Sophie M", "Sophie M", "Café Lumen", "private"},
+		{"private outgoing", &tg.Message{ID: 6, Out: true, Date: 1765000000, PeerID: &tg.PeerUser{UserID: 1}, Message: "ok"},
+			true, "tg:u1", "Sophie M", "Me", "ok", "private"},
+		{"group", &tg.Message{ID: 7, Date: 1765000000, PeerID: &tg.PeerChat{ChatID: 10}, FromID: &tg.PeerUser{UserID: 2}, Message: "hi"},
+			true, "tg:c10", "Trip", "ben", "hi", "group"},
+		{"channel photo", &tg.Message{ID: 8, Date: 1765000000, PeerID: &tg.PeerChannel{ChannelID: 20}, Media: &tg.MessageMediaPhoto{}, Message: "look"},
+			true, "tg:ch20", "News", "News", "[photo] look", "channel"},
+		{"voice", &tg.Message{ID: 9, Date: 1765000000, PeerID: &tg.PeerUser{UserID: 1}, Media: &tg.MessageMediaDocument{Document: &tg.Document{Attributes: []tg.DocumentAttributeClass{&tg.DocumentAttributeAudio{Voice: true}}}}},
+			true, "tg:u1", "Sophie M", "Sophie M", "[voice message]", "private"},
+		{"unknown sender", &tg.Message{ID: 10, Date: 1765000000, PeerID: &tg.PeerChat{ChatID: 99}, FromID: &tg.PeerUser{UserID: 98}, Message: "x"},
+			true, "tg:c99", "", "Unknown", "x", "group"},
+		{"service", &tg.MessageService{ID: 11, PeerID: &tg.PeerChat{ChatID: 10}}, false, "", "", "", "", ""},
+		{"empty", &tg.Message{ID: 12, Date: 1765000000, PeerID: &tg.PeerUser{UserID: 1}}, false, "", "", "", "", ""},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			m, ok := tgIncoming(e, c.msg)
+			if ok != c.ok {
+				t.Fatalf("ok = %v", ok)
+			}
+			if ok && (m.ChatID != c.chat || m.ChatTitle != c.title || m.Sender != c.sender || m.Text != c.text || m.ChatKind != c.k || !m.SentAt.Equal(time.Unix(1765000000, 0))) {
+				t.Fatalf("got %+v", m)
+			}
+		})
+	}
+}
+
+func TestSlackParts(t *testing.T) {
+	s := NewSlack(nil)
+	s.users = map[string]string{"U1": "Anna Lee"}
+	if got := s.slackText("hi <@U1>, see <https://x.io|this> &amp; <!here>"); got != "hi @Anna Lee, see this (https://x.io) & @here" {
+		t.Errorf("slackText = %q", got)
+	}
+	if title, _ := s.title(slackConversation{IsMPIM: true, Name: "mpdm-anna--ben--carl-1"}); title != "anna, ben, carl" {
+		t.Errorf("mpim title %q", title)
+	}
+	if !tsAfter("1765000000.000010", "1765000000.000009") || tsAfter("1765000000.5", "1765000000.500000") {
+		t.Error("tsAfter")
+	}
+	if got := tsTime("1765000000.000123"); !got.Equal(time.Unix(1765000000, 123000)) {
+		t.Errorf("tsTime = %v", got)
+	}
+}

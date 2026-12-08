@@ -20,7 +20,7 @@ ConnectChats is a plugin for your AI assistant. Link WhatsApp, Telegram, or Slac
 
 **[Try the sample WhatsApp account](https://connectchats.com/app/demo)** · [Set up your AI assistant](https://connectchats.com/setup.md) · [Watch the ChatGPT demo](https://connectchats.com/demo/connectchats-chatgpt.mp4)
 
-## Run your own in one click
+## Host it yourself in one click
 
 <p>
   <a href="https://render.com/deploy?repo=https://github.com/ConnectChats/ConnectChats"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render" height="32"></a>
@@ -29,9 +29,15 @@ ConnectChats is a plugin for your AI assistant. Link WhatsApp, Telegram, or Slac
   <a href="https://codespaces.new/ConnectChats/ConnectChats?quickstart=1"><img src="https://github.com/codespaces/badge.svg" alt="Open in GitHub Codespaces" height="32"></a>
 </p>
 
-Each button deploys the **ConnectChats MVP** from [`mvp/`](mvp/) with a Postgres database: a Telegram bot stores the messages of the chats you add it to, encrypted with the code in this repository, and an MCP endpoint lets ChatGPT, Claude or Gemini list, read and search them. You need a bot token from [@BotFather](https://t.me/BotFather); the secrets are generated for you (on DigitalOcean, enter two long random values). Then open the app's URL: its page says how to connect your AI app. [`mvp/README.md`](mvp/README.md) has the details, and `docker compose up` runs it locally.
+Each button deploys **ConnectChats self-hosted** from [`selfhost/`](selfhost/) with a Postgres database. Sign in to its dashboard with the generated `ACCESS_TOKEN`, then:
 
-The hosted service at [connectchats.com](https://connectchats.com) adds WhatsApp, Slack and more, a dashboard, and passkey protection of the data key.
+- **WhatsApp**: scan a QR code, as for WhatsApp Web. Recent history comes over, then every new message.
+- **Telegram**: sign in to your own account with your phone number and login code. Needs an API ID from [my.telegram.org](https://my.telegram.org/apps).
+- **Slack**: create the app from the prepared manifest in one click, install it, and paste its token.
+
+Messages are stored encrypted with the code in this repository, and your AI app (ChatGPT, Claude, Gemini, Cursor…) lists, reads and searches them over MCP. [`selfhost/README.md`](selfhost/README.md) has the details, and `docker compose up` runs it on your own machine.
+
+The hosted service at [connectchats.com](https://connectchats.com) adds more apps, chat-by-chat sharing, drafts, and passkey protection of the data key.
 
 ## The public encryption core
 
@@ -43,7 +49,7 @@ ConnectChats promises this:
 
 The promise is for accounts protected by a passkey. An account can also be used without one; the service then keeps its key, as [Opening](#opening) describes.
 
-This repository is the server code behind that sentence, and a small self-hosted version of the service built on it (`mvp/`, see above). The rest of the service (the dashboard, the tools for AI apps, accounts, infrastructure) is in a private repository, which includes this one as a git submodule at a fixed commit and calls it. The code here is the code the service runs, not a copy written for show.
+This repository is the server code behind that sentence, and a self-hosted version of the service built on it (`selfhost/`, see above). The rest of the service (the dashboard, the tools for AI apps, accounts, infrastructure) is in a private repository, which includes this one as a git submodule at a fixed commit and calls it. The code here is the code the service runs, not a copy written for show.
 
 The promise is about text at rest. It is not end-to-end encryption, and the section [When text is readable](#when-text-is-readable) lists where the server does see text.
 
@@ -149,8 +155,8 @@ go/prune/              which bridge tables hold message text, and for how long
 go/digest.go           the digest the backend reports
 go/cmd/digest/         prints that digest for a checkout
 scripts/digest.mjs     prints the Worker's digest for a checkout
-mvp/                   the self-hosted MVP the deploy buttons run (Telegram bot, MCP endpoint, Postgres)
-Dockerfile             builds mvp/; render.yaml, app.json, .do/ and docker-compose.yml deploy it
+selfhost/              the self-hosted ConnectChats the deploy buttons run (WhatsApp, Telegram, Slack, MCP)
+Dockerfile             builds selfhost/; render.yaml, app.json, .do/ and docker-compose.yml deploy it
 ```
 
 The database is passed in by the service. Nothing here reads configuration or knows an address.

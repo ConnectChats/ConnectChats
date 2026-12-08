@@ -1,9 +1,9 @@
 {
   "name": "ConnectChats",
-  "description": "Your own ConnectChats: a Telegram bot stores your chats encrypted, and an MCP endpoint lets ChatGPT, Claude or Gemini search them.",
+  "description": "Your own ConnectChats: link WhatsApp, Telegram and Slack, store their messages encrypted, and let ChatGPT, Claude or Gemini search them over MCP.",
   "repository": "https://github.com/ConnectChats/ConnectChats",
   "website": "https://connectchats.com",
-  "keywords": ["mcp", "telegram", "ai", "encryption", "go"],
+  "keywords": ["mcp", "whatsapp", "telegram", "slack", "ai", "encryption", "self-hosted"],
   "stack": "container",
   "env": {
     "ENCRYPTION_SECRET": {
@@ -11,11 +11,15 @@
       "generator": "secret"
     },
     "ACCESS_TOKEN": {
-      "description": "What your AI app presents to the MCP endpoint. Generated for you.",
+      "description": "Signs you in to the dashboard and authorizes your AI app. Generated for you: find it under Settings → Config Vars.",
       "generator": "secret"
     },
-    "TELEGRAM_BOT_TOKEN": {
-      "description": "Token of a bot you make with @BotFather in Telegram (/newbot). Can be added later.",
+    "TELEGRAM_API_ID": {
+      "description": "For Telegram: the api_id of an app you create at my.telegram.org. Can be added later.",
+      "required": false
+    },
+    "TELEGRAM_API_HASH": {
+      "description": "For Telegram: that app's api_hash.",
       "required": false
     }
   },

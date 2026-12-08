@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"crypto/cipher"
 	_ "embed"
 	"errors"
 	"fmt"
@@ -30,6 +31,7 @@ type Store struct {
 	epochs    *epochs.Store
 	publicKey string
 	private   []byte
+	aead      cipher.AEAD // seals connector credentials (secrets.go)
 
 	mu     sync.Mutex
 	opened map[int64]*seal.Key
@@ -60,7 +62,11 @@ func OpenStore(ctx context.Context, db *pgxpool.Pool, secret string) (*Store, er
 	if err != nil {
 		return nil, err
 	}
-	return &Store{db: db, epochs: epochs.New(db, time.Hour), publicKey: *publicKey, private: private, opened: map[int64]*seal.Key{}}, nil
+	aead, err := serverAEAD(secret)
+	if err != nil {
+		return nil, err
+	}
+	return &Store{db: db, epochs: epochs.New(db, time.Hour), publicKey: *publicKey, private: private, aead: aead, opened: map[int64]*seal.Key{}}, nil
 }
 
 type Chat struct {
@@ -111,8 +117,10 @@ func (s *Store) Save(ctx context.Context, m Incoming) error {
 	}
 	defer tx.Rollback(ctx)
 	if _, err = tx.Exec(ctx, `
-		insert into chats (chat_id, network, title, kind, updated_at) values ($1, $2, $3, $4, $5)
-		on conflict (chat_id) do update set title = excluded.title, kind = excluded.kind,
+		insert into chats (chat_id, network, title, kind, updated_at) values ($1, $2, coalesce(nullif($3, ''), $1), $4, $5)
+		on conflict (chat_id) do update set
+			title = case when $3 = '' then chats.title else excluded.title end,
+			kind = excluded.kind,
 			updated_at = greatest(chats.updated_at, excluded.updated_at)`,
 		m.ChatID, m.Network, m.ChatTitle, m.ChatKind, m.SentAt); err != nil {
 		return err
@@ -259,4 +267,25 @@ func (s *Store) Setting(ctx context.Context, key string) (string, error) {
 func (s *Store) SetSetting(ctx context.Context, key, value string) error {
 	_, err := s.db.Exec(ctx, `insert into settings (key, value) values ($1, $2) on conflict (key) do update set value = excluded.value`, key, value)
 	return err
+}
+
+// SaveAll stores a batch, as a history import hands it over.
+func (s *Store) SaveAll(ctx context.Context, msgs []Incoming) error {
+	for _, m := range msgs {
+		if err := s.Save(ctx, m); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// LastEventID gives the highest numeric message id stored for a chat, 0 when there is none (Telegram's
+// message ids grow within a chat).
+func (s *Store) LastEventID(ctx context.Context, chatID string) (int64, error) {
+	var id *int64
+	err := s.db.QueryRow(ctx, `select max(event_id::bigint) from messages where chat_id = $1 and event_id ~ '^[0-9]+$'`, chatID).Scan(&id)
+	if err != nil || id == nil {
+		return 0, err
+	}
+	return *id, nil
 }

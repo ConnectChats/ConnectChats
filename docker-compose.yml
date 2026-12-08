@@ -1,5 +1,5 @@
-# Run the MVP on your own machine:
-#   ENCRYPTION_SECRET=$(openssl rand -hex 32) ACCESS_TOKEN=$(openssl rand -hex 32) TELEGRAM_BOT_TOKEN=... docker compose up
+# Run ConnectChats on your own machine, then open http://localhost:8080 and sign in with ACCESS_TOKEN:
+#   ENCRYPTION_SECRET=$(openssl rand -hex 32) ACCESS_TOKEN=$(openssl rand -hex 32) docker compose up
 # Keep ENCRYPTION_SECRET: the stored messages open only with the secret they were stored under.
 services:
   db:
@@ -17,6 +17,7 @@ services:
 
   app:
     build: .
+    restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
@@ -26,7 +27,8 @@ services:
       DATABASE_URL: postgres://connectchats:connectchats@db:5432/connectchats?sslmode=disable
       ENCRYPTION_SECRET: ${ENCRYPTION_SECRET:?set ENCRYPTION_SECRET, for example $(openssl rand -hex 32)}
       ACCESS_TOKEN: ${ACCESS_TOKEN:?set ACCESS_TOKEN, for example $(openssl rand -hex 32)}
-      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_API_ID: ${TELEGRAM_API_ID:-}
+      TELEGRAM_API_HASH: ${TELEGRAM_API_HASH:-}
       PUBLIC_URL: ${PUBLIC_URL:-}
 
 volumes:

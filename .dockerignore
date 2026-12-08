@@ -1,6 +1,6 @@
 *
 !go/
-!mvp/
+!selfhost/
 go/**/testdata
-mvp/testdata
+selfhost/testdata
 **/*_test.go

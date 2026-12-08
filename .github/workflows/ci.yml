@@ -30,7 +30,7 @@ jobs:
       - run: go run ./cmd/digest
         working-directory: go
 
-  mvp:
+  selfhost:
     runs-on: ubuntu-24.04
     services:
       postgres:
@@ -47,10 +47,10 @@ jobs:
           node-version: 24
       - uses: actions/setup-go@v5
         with:
-          go-version-file: mvp/go.mod
+          go-version-file: selfhost/go.mod
       # TestDataKeyAgainstWorker opens with worker/server-key.ts what Go wrapped, so it needs node.
       - run: go vet ./... && go test ./...
-        working-directory: mvp
+        working-directory: selfhost
         env:
           TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable
-      - run: docker build -t connectchats-mvp .
+      - run: docker build -t connectchats-selfhost .

@@ -1,14 +1,16 @@
-// Command connectchats is a minimal ConnectChats you deploy yourself: a Telegram bot stores the messages of the
-// chats it is in, sealed with go/seal, and an MCP endpoint lets an AI app list, read and search them.
+// Command connectchats is ConnectChats you host yourself: it links your WhatsApp, Telegram and Slack, stores
+// their messages sealed with go/seal, and serves them to your AI app over MCP. A dashboard, signed in with the
+// access token, connects each app.
 //
 // Configuration, all from the environment:
 //
 //	DATABASE_URL        Postgres connection string (required)
-//	ENCRYPTION_SECRET   wraps the data key; at least 16 characters; never change it (required)
-//	ACCESS_TOKEN        what an AI app presents to the MCP endpoint; at least 16 characters (required)
-//	TELEGRAM_BOT_TOKEN  from @BotFather; without it the instance runs with no connector
-//	PUBLIC_URL          the instance's https URL; set, Telegram delivers by webhook, otherwise the bot polls
-//	                    (RENDER_EXTERNAL_URL and APP_URL are read when it is not set)
+//	ENCRYPTION_SECRET   wraps the data key and connector credentials; at least 16 characters; never change it (required)
+//	ACCESS_TOKEN        signs in to the dashboard and authorizes AI apps at /mcp; at least 16 characters (required)
+//	TELEGRAM_API_ID     from https://my.telegram.org; with TELEGRAM_API_HASH, enables the Telegram connector
+//	TELEGRAM_API_HASH
+//	PUBLIC_URL          the instance's URL, for the addresses the dashboard shows (RENDER_EXTERNAL_URL and
+//	                    APP_URL are read when it is not set; otherwise the request's host is used)
 //	PORT                8080 when not set
 //	SEARCH_SCAN         how many of the newest messages search_messages opens, 5000 when not set
 package main
@@ -21,6 +23,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
@@ -38,7 +41,7 @@ func main() {
 
 func env(names ...string) string {
 	for _, n := range names {
-		if v := os.Getenv(n); v != "" {
+		if v := strings.TrimSpace(os.Getenv(n)); v != "" {
 			return v
 		}
 	}
@@ -58,7 +61,7 @@ func run() error {
 	case len(token) < 16:
 		return errors.New("ACCESS_TOKEN must be set, at least 16 characters")
 	}
-	publicURL := env("PUBLIC_URL", "RENDER_EXTERNAL_URL", "APP_URL")
+	publicURL := strings.TrimRight(env("PUBLIC_URL", "RENDER_EXTERNAL_URL", "APP_URL"), "/")
 	port := env("PORT")
 	if port == "" {
 		port = "8080"
@@ -77,24 +80,33 @@ func run() error {
 	if err != nil {
 		return err
 	}
-
-	var tg *Telegram
-	if botToken := env("TELEGRAM_BOT_TOKEN"); botToken != "" {
-		tg = NewTelegram(botToken, token, store, publicURL, secret)
-		go tg.Run(ctx)
-	} else {
-		slog.Warn("TELEGRAM_BOT_TOKEN is not set: no messages will arrive")
+	auth, err := NewAuth(token, secret)
+	if err != nil {
+		return err
 	}
-	mux := routes(store, tg, token, publicURL, scan)
 
-	srv := &http.Server{Addr: ":" + port, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
+	whatsapp, err := NewWhatsApp(ctx, store, dbURL)
+	if err != nil {
+		return err
+	}
+	go whatsapp.Start(ctx)
+	slack := NewSlack(store)
+	go slack.Run(ctx)
+	var telegram *Telegram
+	if id, _ := strconv.Atoi(env("TELEGRAM_API_ID")); id != 0 && env("TELEGRAM_API_HASH") != "" {
+		telegram = NewTelegram(id, env("TELEGRAM_API_HASH"), store)
+		go telegram.Run(ctx)
+	}
+
+	dash := &Dashboard{auth: auth, store: store, whatsapp: whatsapp, telegram: telegram, slack: slack, publicURL: publicURL}
+	srv := &http.Server{Addr: ":" + port, Handler: routes(store, dash, token, scan), ReadHeaderTimeout: 10 * time.Second}
 	go func() {
 		<-ctx.Done()
 		shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 		_ = srv.Shutdown(shutdown)
 	}()
-	slog.Info("listening", "port", port, "public_url", publicURL)
+	slog.Info("listening", "port", port, "telegram", telegram != nil)
 	if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
 		return err
 	}
@@ -123,12 +135,9 @@ func connect(ctx context.Context, url string) (*pgxpool.Pool, error) {
 	}
 }
 
-// routes gives every endpoint of the instance. tg is nil when no bot token is set.
-func routes(store *Store, tg *Telegram, token, publicURL string, scan int) *http.ServeMux {
+// routes gives every endpoint: the MCP endpoint for AI apps, the dashboard, and a health check.
+func routes(store *Store, dash *Dashboard, token string, scan int) http.Handler {
 	mux := http.NewServeMux()
-	if tg != nil {
-		mux.HandleFunc("POST /telegram/webhook", tg.Webhook)
-	}
 	server := newMCPServer(store, scan)
 	mcpHandler := requireToken(token, mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return server },
 		&mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true}))
@@ -141,6 +150,17 @@ func routes(store *Store, tg *Telegram, token, publicURL string, scan int) *http
 		}
 		_, _ = w.Write([]byte("ok\n"))
 	})
-	mux.HandleFunc("GET /{$}", statusHandler(store, tg, publicURL))
-	return mux
+	dash.Routes(mux)
+
+	// The dashboard's forms refuse cross-site posts; AI apps calling /mcp are not browsers on this site.
+	csrf := http.NewCrossOriginProtection()
+	guarded := csrf.Handler(mux)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		if r.URL.Path == "/mcp" || strings.HasPrefix(r.URL.Path, "/mcp/") {
+			mux.ServeHTTP(w, r)
+			return
+		}
+		guarded.ServeHTTP(w, r)
+	})
 }
