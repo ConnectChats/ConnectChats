@@ -1,0 +1,27 @@
+# Render Blueprint for the "Deploy to Render" button in README.md: the MVP and a Postgres database.
+# Render's free Postgres is deleted after 30 days; pick a paid plan to keep your messages.
+services:
+  - type: web
+    name: connectchats
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: connectchats-db
+          property: connectionString
+      - key: ENCRYPTION_SECRET
+        generateValue: true
+      - key: ACCESS_TOKEN
+        generateValue: true
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+
+databases:
+  - name: connectchats-db
+    plan: free
+    databaseName: connectchats
+    user: connectchats

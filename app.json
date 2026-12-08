@@ -1,0 +1,28 @@
+{
+  "name": "ConnectChats",
+  "description": "Your own ConnectChats: a Telegram bot stores your chats encrypted, and an MCP endpoint lets ChatGPT, Claude or Gemini search them.",
+  "repository": "https://github.com/ConnectChats/ConnectChats",
+  "website": "https://connectchats.com",
+  "keywords": ["mcp", "telegram", "ai", "encryption", "go"],
+  "stack": "container",
+  "env": {
+    "ENCRYPTION_SECRET": {
+      "description": "Wraps the key your messages are encrypted with. Generated for you; never change it, or the stored messages no longer open.",
+      "generator": "secret"
+    },
+    "ACCESS_TOKEN": {
+      "description": "What your AI app presents to the MCP endpoint. Generated for you.",
+      "generator": "secret"
+    },
+    "TELEGRAM_BOT_TOKEN": {
+      "description": "Token of a bot you make with @BotFather in Telegram (/newbot). Can be added later.",
+      "required": false
+    }
+  },
+  "addons": [
+    { "plan": "heroku-postgresql:essential-0" }
+  ],
+  "formation": {
+    "web": { "quantity": 1, "size": "basic" }
+  }
+}

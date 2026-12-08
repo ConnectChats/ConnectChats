@@ -6,22 +6,30 @@
 [![Go version](https://img.shields.io/github/go-mod/go-version/ConnectChats/ConnectChats?filename=go%2Fgo.mod&logo=go&logoColor=white)](go/go.mod)
 [![TypeScript](https://img.shields.io/badge/TypeScript-WebCrypto-3178C6?logo=typescript&logoColor=white)](crypto.ts)
 [![Encryption](https://img.shields.io/badge/encryption-X25519%20%C2%B7%20AES--256--GCM-2ea44f?logo=letsencrypt&logoColor=white)](#how-it-works)
-[![License](https://img.shields.io/badge/license-source--available-lightgrey)](#license)
+[![License: FSL-1.1-ALv2](https://img.shields.io/badge/license-FSL--1.1--ALv2-blue)](LICENSE.md)
 
 [![GitHub stars](https://img.shields.io/github/stars/ConnectChats/ConnectChats?style=social)](https://github.com/ConnectChats/ConnectChats/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/ConnectChats/ConnectChats)](https://github.com/ConnectChats/ConnectChats/commits/main)
 [![Commit activity](https://img.shields.io/github/commit-activity/m/ConnectChats/ConnectChats)](https://github.com/ConnectChats/ConnectChats/pulse)
 [![Website](https://img.shields.io/website?url=https%3A%2F%2Fconnectchats.com&label=connectchats.com)](https://connectchats.com)
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/ConnectChats/ConnectChats?quickstart=1)
-
-Opens this repository in a cloud environment with Go and Node ready, to run the tests and the digests described in [Checking it](#checking-it).
 
 ConnectChats is a plugin for your AI assistant. Link WhatsApp, Telegram, or Slack, choose which chats to share, and ask what you missed. Your assistant can find a decision buried in a group chat or draft a reply for you to approve.
 
 [![Connect all your chats to your AI. ChatGPT is selected beside Claude and Gemini. Asked where Sophie said to meet, it answers “Café Lumen, by the window.”](docs/images/connectchats-cover.png)](https://connectchats.com/app/demo)
 
 **[Try the sample WhatsApp account](https://connectchats.com/app/demo)** · [Set up your AI assistant](https://connectchats.com/setup.md) · [Watch the ChatGPT demo](https://connectchats.com/demo/connectchats-chatgpt.mp4)
+
+## Run your own in one click
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/ConnectChats/ConnectChats)
+[![Deploy to Heroku](https://www.herokucdn.com/deploy/button.svg)](https://www.heroku.com/deploy?template=https://github.com/ConnectChats/ConnectChats)
+[![Deploy to DigitalOcean](https://www.deploytodo.com/do-btn-blue.svg)](https://cloud.digitalocean.com/apps/new?repo=https://github.com/ConnectChats/ConnectChats/tree/main)
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/ConnectChats/ConnectChats?quickstart=1)
+
+Each button deploys the **ConnectChats MVP** from [`mvp/`](mvp/) with a Postgres database: a Telegram bot stores the messages of the chats you add it to, encrypted with the code in this repository, and an MCP endpoint lets ChatGPT, Claude or Gemini list, read and search them. You need a bot token from [@BotFather](https://t.me/BotFather); the secrets are generated for you (on DigitalOcean, enter two long random values). Then open the app's URL: its page says how to connect your AI app. [`mvp/README.md`](mvp/README.md) has the details, and `docker compose up` runs it locally.
+
+The hosted service at [connectchats.com](https://connectchats.com) adds WhatsApp, Slack and more, a dashboard, and passkey protection of the data key.
 
 ## The public encryption core
 
@@ -33,7 +41,7 @@ ConnectChats promises this:
 
 The promise is for accounts protected by a passkey. An account can also be used without one; the service then keeps its key, as [Opening](#opening) describes.
 
-This repository is the server code behind that sentence. The rest of the service (the dashboard, the tools for AI apps, accounts, infrastructure) is in a private repository, which includes this one as a git submodule at a fixed commit and calls it. The code here is the code the service runs, not a copy written for show.
+This repository is the server code behind that sentence, and a small self-hosted version of the service built on it (`mvp/`, see above). The rest of the service (the dashboard, the tools for AI apps, accounts, infrastructure) is in a private repository, which includes this one as a git submodule at a fixed commit and calls it. The code here is the code the service runs, not a copy written for show.
 
 The promise is about text at rest. It is not end-to-end encryption, and the section [When text is readable](#when-text-is-readable) lists where the server does see text.
 
@@ -139,6 +147,8 @@ go/prune/              which bridge tables hold message text, and for how long
 go/digest.go           the digest the backend reports
 go/cmd/digest/         prints that digest for a checkout
 scripts/digest.mjs     prints the Worker's digest for a checkout
+mvp/                   the self-hosted MVP the deploy buttons run (Telegram bot, MCP endpoint, Postgres)
+Dockerfile             builds mvp/; render.yaml, app.json, .do/ and docker-compose.yml deploy it
 ```
 
 The database is passed in by the service. Nothing here reads configuration or knows an address.
@@ -149,4 +159,4 @@ Please report a weakness privately, through "Report a vulnerability" on this rep
 
 ## License
 
-Copyright Qualtir. All rights reserved. The code is published to be read and checked. No license to use, copy or change it is granted.
+[Functional Source License 1.1, Apache 2.0 future license](LICENSE.md) (FSL-1.1-ALv2), copyright Qualtir. You may use, change and self-host this code for any purpose except offering it to others as a commercial product or service that competes with ConnectChats. Two years after each version is published, that version is also available under the Apache License 2.0.

@@ -1,0 +1,37 @@
+# DigitalOcean App Platform spec for the "Deploy to DigitalOcean" button in README.md.
+spec:
+  name: connectchats
+  services:
+    - name: web
+      dockerfile_path: Dockerfile
+      git:
+        repo_clone_url: https://github.com/ConnectChats/ConnectChats.git
+        branch: main
+      http_port: 8080
+      instance_count: 1
+      instance_size_slug: apps-s-1vcpu-0.5gb
+      health_check:
+        http_path: /healthz
+      envs:
+        - key: DATABASE_URL
+          scope: RUN_TIME
+          value: ${db.DATABASE_URL}
+        - key: PUBLIC_URL
+          scope: RUN_TIME
+          value: ${APP_URL}
+        - key: ENCRYPTION_SECRET
+          scope: RUN_TIME
+          type: SECRET
+          value: "replace-with-a-long-random-secret"
+        - key: ACCESS_TOKEN
+          scope: RUN_TIME
+          type: SECRET
+          value: "replace-with-a-long-random-token"
+        - key: TELEGRAM_BOT_TOKEN
+          scope: RUN_TIME
+          type: SECRET
+          value: ""
+  databases:
+    - name: db
+      engine: PG
+      production: false

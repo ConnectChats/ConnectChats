@@ -1,0 +1,6 @@
+*
+!go/
+!mvp/
+go/**/testdata
+mvp/testdata
+**/*_test.go
