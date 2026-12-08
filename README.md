@@ -8,7 +8,7 @@
 [![Encryption](https://img.shields.io/badge/encryption-X25519%20%C2%B7%20AES--256--GCM-2ea44f?logo=letsencrypt&logoColor=white)](#how-it-works)
 [![License: FSL-1.1-ALv2](https://img.shields.io/badge/license-FSL--1.1--ALv2-blue)](LICENSE.md)
 
-[![GitHub stars](https://img.shields.io/github/stars/ConnectChats/ConnectChats?style=social)](https://github.com/ConnectChats/ConnectChats/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/ConnectChats/ConnectChats?logo=github)](https://github.com/ConnectChats/ConnectChats/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/ConnectChats/ConnectChats)](https://github.com/ConnectChats/ConnectChats/commits/main)
 [![Commit activity](https://img.shields.io/github/commit-activity/m/ConnectChats/ConnectChats)](https://github.com/ConnectChats/ConnectChats/pulse)
 [![Website](https://img.shields.io/website?url=https%3A%2F%2Fconnectchats.com&label=connectchats.com)](https://connectchats.com)
@@ -22,10 +22,12 @@ ConnectChats is a plugin for your AI assistant. Link WhatsApp, Telegram, or Slac
 
 ## Run your own in one click
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/ConnectChats/ConnectChats)
-[![Deploy to Heroku](https://www.herokucdn.com/deploy/button.svg)](https://www.heroku.com/deploy?template=https://github.com/ConnectChats/ConnectChats)
-[![Deploy to DigitalOcean](https://www.deploytodo.com/do-btn-blue.svg)](https://cloud.digitalocean.com/apps/new?repo=https://github.com/ConnectChats/ConnectChats/tree/main)
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/ConnectChats/ConnectChats?quickstart=1)
+<p>
+  <a href="https://render.com/deploy?repo=https://github.com/ConnectChats/ConnectChats"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render" height="32"></a>
+  <a href="https://www.heroku.com/deploy?template=https://github.com/ConnectChats/ConnectChats"><img src="https://www.herokucdn.com/deploy/button.svg" alt="Deploy to Heroku" height="32"></a>
+  <a href="https://cloud.digitalocean.com/apps/new?repo=https://github.com/ConnectChats/ConnectChats/tree/main"><img src="https://www.deploytodo.com/do-btn-blue.svg" alt="Deploy to DigitalOcean" height="32"></a>
+  <a href="https://codespaces.new/ConnectChats/ConnectChats?quickstart=1"><img src="https://github.com/codespaces/badge.svg" alt="Open in GitHub Codespaces" height="32"></a>
+</p>
 
 Each button deploys the **ConnectChats MVP** from [`mvp/`](mvp/) with a Postgres database: a Telegram bot stores the messages of the chats you add it to, encrypted with the code in this repository, and an MCP endpoint lets ChatGPT, Claude or Gemini list, read and search them. You need a bot token from [@BotFather](https://t.me/BotFather); the secrets are generated for you (on DigitalOcean, enter two long random values). Then open the app's URL: its page says how to connect your AI app. [`mvp/README.md`](mvp/README.md) has the details, and `docker compose up` runs it locally.
 
