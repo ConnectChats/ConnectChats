@@ -1,0 +1,217 @@
+/*
+  The dashboard of a self-hosted instance, in the look of the ConnectChats web app (webapp/src/index.css):
+  Google's Material 3 roles, Google Sans Flex, full-round buttons, filled fields and borderless cards on a
+  tinted ground. The theme follows the system's light or dark setting.
+*/
+@font-face {
+  font-family: "Google Sans Flex Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 1 1000;
+  src: url(/assets/fonts/google-sans-flex.woff2) format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Google Sans Flex Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 1 1000;
+  src: url(/assets/fonts/google-sans-flex-ext.woff2) format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(/assets/fonts/jetbrains-mono.woff2) format("woff2");
+}
+
+:root {
+  color-scheme: light;
+  --font-sans: "Google Sans Flex Variable", "Google Sans", Roboto, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --soft: #444746;
+  --hover: #e9eef6;
+  --surface-container: #f0f4f9;
+  --surface-container-high: #e9eef6;
+  --surface-container-highest: #dde3ea;
+  --on-brand-soft: #041e49;
+  --background: #f8fafd;
+  --foreground: #1f1f1f;
+  --card: #ffffff;
+  --primary: #0b57d0;
+  --primary-hover: #0842a0;
+  --primary-foreground: #ffffff;
+  --muted-foreground: #444746;
+  --destructive: #b3261e;
+  --border: #e1e3e1;
+  --ring: #0b57d0;
+  --brand-soft: #d3e3fd;
+  --ok: #146c2e;
+  --ok-soft: #c4eed0;
+  --bad-soft: #f9dedc;
+  --warn: #5f4300;
+  --warn-soft: #fef7e0;
+  --card-shadow: 0 1px 2px 0 rgb(60 64 67 / 0.1), 0 1px 3px 1px rgb(60 64 67 / 0.06);
+  /* What sits on a tinted card: an open row, a code block. White in light, a step up in dark. */
+  --inset: #ffffff;
+  --inset-field: var(--surface-container-high);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-container: #1e1f20;
+    --surface-container-high: #282a2c;
+    --surface-container-highest: #333537;
+    --on-brand-soft: #d3e3fd;
+    --background: #131314;
+    --foreground: #e3e3e3;
+    --card: #1e1f20;
+    --primary: #a8c7fa;
+    --primary-hover: #d3e3fd;
+    --primary-foreground: #062e6f;
+    --muted-foreground: #c4c7c5;
+    --destructive: #f2b8b5;
+    --border: #444746;
+    --ring: #a8c7fa;
+    --soft: #c4c7c5;
+    --hover: #333537;
+    --brand-soft: #004a77;
+    --ok: #6dd58c;
+    --ok-soft: rgb(109 213 140 / 0.14);
+    --bad-soft: rgb(242 184 181 / 0.14);
+    --warn: #fdd663;
+    --warn-soft: rgb(253 214 99 / 0.12);
+    --card-shadow: none;
+    --inset: #282a2c;
+    --inset-field: #333537;
+  }
+}
+
+* { box-sizing: border-box; }
+html { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overscroll-behavior-y: none; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+}
+h1 { font-size: 30px; line-height: 1.25; font-weight: 400; letter-spacing: 0; margin: 0 0 .75rem; text-wrap: balance; }
+h2 { font-size: 18px; line-height: 1.4; font-weight: 500; letter-spacing: 0; margin: 0; }
+p { margin: 0 0 1rem; }
+a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+a:hover { color: var(--primary-hover); }
+code, pre { font-family: var(--font-mono); font-size: 13px; }
+code { background: var(--surface-container-high); padding: .1rem .4rem; border-radius: 6px; }
+svg.icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* The top bar and the rail, as in the app. */
+.topbar { height: 64px; display: flex; align-items: center; gap: .75rem; padding: 0 1.25rem; position: sticky; top: 0; background: var(--background); z-index: 1; }
+.brand { display: flex; align-items: center; gap: .65rem; color: var(--foreground); text-decoration: none; font-size: 22px; letter-spacing: 0; }
+.brand:hover { color: var(--foreground); }
+.brand img { width: 32px; height: 32px; }
+.badge { font-size: 12px; font-weight: 500; padding: .15rem .6rem; border-radius: 9999px; background: var(--surface-container-high); color: var(--soft); }
+.shell { display: grid; grid-template-columns: 256px minmax(0, 1fr); min-height: calc(100vh - 64px); }
+.rail { position: sticky; top: 64px; height: calc(100vh - 64px); display: flex; flex-direction: column; padding: 1.25rem .75rem 1rem; }
+.rail a.item { display: flex; align-items: center; gap: .75rem; height: 56px; padding: 0 1rem 0 .5rem; margin-bottom: .25rem; border-radius: 9999px; color: var(--foreground); text-decoration: none; font-size: 15px; width: max-content; }
+.rail a.item .bubble { width: 40px; height: 40px; border-radius: 9999px; display: grid; place-items: center; background: var(--surface-container-high); color: var(--soft); }
+.rail a.item:hover { background: var(--hover); }
+.rail a.item.active { background: var(--brand-soft); color: var(--on-brand-soft); }
+.rail a.item.active .bubble { background: color-mix(in srgb, var(--primary) 22%, var(--brand-soft)); color: var(--on-brand-soft); }
+.rail .account { margin-top: auto; display: flex; align-items: center; gap: .75rem; padding: .5rem; }
+.rail .account .bubble { width: 40px; height: 40px; border-radius: 9999px; display: grid; place-items: center; background: var(--surface-container-high); color: var(--soft); }
+.rail .account .who { flex: 1; min-width: 0; line-height: 1.3; }
+.rail .account .who small { display: block; color: var(--muted-foreground); font-size: 13px; }
+main { padding: 2rem 2rem 4rem; max-width: 56rem; width: 100%; margin: 0 auto; }
+.lead { color: var(--soft); font-size: 17px; max-width: 46rem; }
+section { scroll-margin-top: 80px; }
+section + section { margin-top: 3rem; }
+
+/* Buttons: full round, 40px tall. */
+button, .button {
+  font: inherit; font-size: 14px; font-weight: 500; letter-spacing: 0.01em;
+  height: 2.5rem; padding: 0 1.5rem; border-radius: 9999px; border: 0; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; text-decoration: none; white-space: nowrap;
+  transition: background-color .15s, box-shadow .15s, color .15s;
+}
+button:focus-visible, .button:focus-visible, input:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.filled { background: var(--primary); color: var(--primary-foreground); }
+.filled:hover { background: color-mix(in srgb, var(--primary), var(--primary-foreground) 8%); color: var(--primary-foreground); box-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 1px 3px 1px rgb(0 0 0 / .15); }
+.tonal { background: var(--brand-soft); color: var(--on-brand-soft); }
+.tonal:hover { background: color-mix(in srgb, var(--brand-soft), var(--on-brand-soft) 8%); color: var(--on-brand-soft); }
+.quiet { background: var(--surface-container-high); color: var(--primary); }
+.quiet:hover { background: var(--surface-container-highest); color: var(--primary); }
+.ghost { background: transparent; color: var(--soft); padding: 0 .75rem; }
+.ghost:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.icon-button { width: 40px; padding: 0; }
+
+/* Filled fields: a tinted ground that lifts to the card when focused. */
+input[type=text], input[type=password], input[type=tel] {
+  font: inherit; font-size: 16px; height: 3rem; padding: 0 1rem; border-radius: .75rem; border: 0;
+  background: var(--surface-container-high); color: var(--foreground); flex: 1; min-width: 14rem;
+  transition: background-color .15s, box-shadow .15s;
+}
+input::placeholder { color: var(--muted-foreground); opacity: .8; }
+input:hover:not(:focus) { background: var(--surface-container-highest); }
+input:focus { outline: none; background: var(--card); box-shadow: 0 1px 3px 1px rgb(0 0 0 / .15), 0 1px 2px rgb(0 0 0 / .3); }
+form.field { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; margin-top: 1rem; }
+form.inline { display: inline; margin: 0; }
+
+/* Stats as chips. */
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.25rem 0 2rem; }
+.chip { display: inline-flex; align-items: center; gap: .4rem; height: 2rem; padding: 0 .9rem; border-radius: 9999px; background: var(--surface-container-high); font-size: 14px; color: var(--soft); }
+.chip b { color: var(--foreground); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* The list of chat apps: one tinted card, a row per app. */
+.list { background: var(--surface-container); border-radius: 24px; padding: .5rem; }
+.app { border-radius: 18px; padding: .9rem 1rem; }
+.app + .app { margin-top: .25rem; }
+.app.open { background: var(--inset); box-shadow: var(--card-shadow); }
+.app.open input[type=text], .app.open input[type=password], .app.open input[type=tel] { background: var(--inset-field); }
+.app.open input:hover:not(:focus) { background: color-mix(in srgb, var(--inset-field), var(--foreground) 6%); }
+.app.open code, .card code { background: var(--inset-field); }
+.app .row { display: flex; align-items: center; gap: 1rem; }
+.app .logo { width: 44px; height: 44px; border-radius: 12px; flex: none; }
+.app .name { flex: 1; min-width: 0; }
+.app .name h2 { font-size: 17px; }
+.app .sub { color: var(--muted-foreground); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .body { padding: .85rem 0 .25rem calc(44px + 1rem); color: var(--soft); }
+.app .body p:last-child { margin-bottom: 0; }
+.status { display: inline-flex; align-items: center; gap: .35rem; font-size: 13px; font-weight: 500; height: 1.6rem; padding: 0 .65rem; border-radius: 9999px; background: var(--surface-container-high); color: var(--soft); }
+.status::before { content: ""; width: .5rem; height: .5rem; border-radius: 9999px; background: currentColor; opacity: .7; }
+.status.connected { background: var(--ok-soft); color: var(--ok); }
+.status.waiting, .status.connecting { background: var(--warn-soft); color: var(--warn); }
+.status.error { background: var(--bad-soft); color: var(--destructive); }
+ol.steps { margin: 0; padding-left: 1.25rem; }
+ol.steps li { margin: .35rem 0; padding-left: .25rem; }
+.qr { display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; margin-top: .25rem; }
+.qr img { width: 216px; height: 216px; background: #fff; padding: 10px; border-radius: 16px; }
+
+/* Notices. */
+.notice { display: flex; gap: .75rem; align-items: flex-start; border-radius: 16px; padding: .85rem 1rem; margin: 0 0 1.5rem; background: var(--bad-soft); color: var(--destructive); }
+.notice.info { background: var(--surface-container); color: var(--soft); }
+
+/* The AI section. */
+.card { background: var(--surface-container); border-radius: 24px; padding: 1.25rem 1.5rem; }
+.card h2 { margin-bottom: .35rem; }
+.card + .card { margin-top: .75rem; }
+pre { background: var(--inset); border-radius: 14px; padding: .9rem 1.1rem; overflow-x: auto; margin: .75rem 0 0; line-height: 1.6; box-shadow: var(--card-shadow); }
+.endpoint { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.endpoint code { font-size: 14px; padding: .45rem .8rem; border-radius: 10px; background: var(--inset); box-shadow: var(--card-shadow); }
+
+/* The sign-in page: the app's centred column under the top bar. */
+.signin { max-width: 40rem; margin: 0 auto; padding: 4rem 1.5rem; }
+.signin form.field { margin-top: 1.5rem; }
+footer { color: var(--muted-foreground); font-size: 13px; margin-top: 3rem; }
+
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; }
+  .rail { display: none; }
+  main { padding: 1.25rem 1rem 3rem; }
+  .app .body { padding-left: 0; }
+}
+.notice.spaced { margin-top: 1.5rem; }
+.app.open .status:not(.connected):not(.waiting):not(.connecting):not(.error) { background: var(--inset-field); }

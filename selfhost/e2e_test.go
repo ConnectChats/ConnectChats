@@ -102,8 +102,14 @@ func TestDashboardSlackMCP(t *testing.T) {
 	if _, body := post("/login", url.Values{"token": {"wrong"}}); !strings.Contains(body, "That is not the access token") {
 		t.Fatal("wrong token signed in")
 	}
-	if code, body := post("/login", url.Values{"token": {token}}); code != 200 || !strings.Contains(body, "Link WhatsApp") || !strings.Contains(body, srv.URL+"/mcp") {
+	if code, body := post("/login", url.Values{"token": {token}}); code != 200 || !strings.Contains(body, `action="/whatsapp/link"`) || !strings.Contains(body, srv.URL+"/mcp") {
 		t.Fatalf("dashboard %d", code)
+	}
+
+	for _, asset := range []string{"/assets/style.css", "/assets/logo.svg", "/assets/whatsapp.webp", "/assets/fonts/google-sans-flex.woff2"} {
+		if code, _ := get(asset); code != 200 {
+			t.Fatalf("GET %s: %d", asset, code)
+		}
 	}
 
 	// A cross-site post is refused even with the cookie.

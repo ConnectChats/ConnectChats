@@ -102,4 +102,4 @@ TEST_DATABASE_URL=postgres://... go test ./...  # and the database and end-to-en
 
 ## License
 
-[FSL-1.1-ALv2](../LICENSE.md), like the rest of this repository. Linked libraries keep their own licenses: [whatsmeow](https://github.com/tulir/whatsmeow) (MPL-2.0), [gotd](https://github.com/gotd/td) (MIT).
+[FSL-1.1-ALv2](../LICENSE.md), like the rest of this repository. Linked libraries keep their own licenses: [whatsmeow](https://github.com/tulir/whatsmeow) (MPL-2.0), [gotd](https://github.com/gotd/td) (MIT). The dashboard embeds Google Sans Flex and JetBrains Mono under the SIL Open Font License (`assets/fonts/`); the WhatsApp, Telegram and Slack logos are their owners' marks, shown to name the apps.

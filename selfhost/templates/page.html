@@ -1,0 +1,160 @@
+{{define "icon-chats"}}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg>{{end}}
+{{define "icon-ai"}}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/></svg>{{end}}
+{{define "icon-user"}}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>{{end}}
+{{define "icon-logout"}}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg>{{end}}
+{{define "icon-alert"}}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>{{end}}
+{{define "icon-shield"}}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>{{end}}
+{{define "status"}}<span class="status {{.Class}}">{{.Label}}</span>{{end}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+{{if .Refresh}}<meta http-equiv="refresh" content="3">{{end}}
+<title>ConnectChats</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/style.css?v={{.StyleVersion}}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="32" height="32">ConnectChats</a>
+  <span class="badge">Self-hosted</span>
+</header>
+{{if not .SignedIn}}
+<main class="signin">
+  <h1>Sign in to your ConnectChats</h1>
+  <p class="lead">Enter the <code>ACCESS_TOKEN</code> from your hosting dashboard. It was generated when you deployed this instance.</p>
+  {{if .Error}}<div class="notice">{{template "icon-alert"}}<span>{{.Error}}</span></div>{{end}}
+  <form class="field" method="post" action="/login">
+    <input type="password" name="token" placeholder="Access token" autocomplete="current-password" aria-label="Access token" required autofocus>
+    <button class="filled">Sign in</button>
+  </form>
+  <footer>ConnectChats self-hosted {{.Version}} · <a href="https://connectchats.com">connectchats.com</a> is the hosted service</footer>
+</main>
+{{else}}
+<div class="shell">
+  <nav class="rail" aria-label="Main">
+    <a class="item active" href="#apps"><span class="bubble">{{template "icon-chats"}}</span>Chat apps</a>
+    <a class="item" href="#ai"><span class="bubble">{{template "icon-ai"}}</span>AI apps</a>
+    <div class="account">
+      <span class="bubble">{{template "icon-user"}}</span>
+      <span class="who">Your instance<small>Self-hosted {{.Version}}</small></span>
+      <form class="inline" method="post" action="/logout"><button class="ghost icon-button" title="Sign out" aria-label="Sign out">{{template "icon-logout"}}</button></form>
+    </div>
+  </nav>
+  <main id="main">
+    <section id="apps">
+      <h1>Chat apps</h1>
+      <p class="lead">Link the apps your AI should read. Messages are stored encrypted with the <a href="https://github.com/ConnectChats/ConnectChats">public encryption core</a>, and nothing is ever sent from your accounts.</p>
+      <div class="chips">
+        <span class="chip"><b>{{.Stats.Chats}}</b> chats</span>
+        <span class="chip"><b>{{.Stats.Messages}}</b> messages</span>
+        <span class="chip">Last message <b>{{if .Stats.Last}}{{.Stats.Last.Format "Jan 2, 15:04"}} UTC{{else}}none yet{{end}}</b></span>
+      </div>
+      {{if .Error}}<div class="notice">{{template "icon-alert"}}<span>{{.Error}}</span></div>{{end}}
+
+      <div class="list">
+        <div class="app{{if .WhatsApp.Open}} open{{end}}">
+          <div class="row">
+            <img class="logo" src="/assets/whatsapp.webp" alt="" width="44" height="44">
+            <div class="name"><h2>WhatsApp</h2><div class="sub">{{if .WhatsApp.Account}}{{.WhatsApp.Account}}{{else}}Link it as a device, like WhatsApp Web{{end}}</div></div>
+            {{template "status" .WhatsApp}}
+            {{if eq .WhatsApp.State "connected"}}<form class="inline" method="post" action="/whatsapp/unlink"><button class="quiet">Unlink</button></form>
+            {{else if or (eq .WhatsApp.State "not connected") (eq .WhatsApp.State "error")}}<form class="inline" method="post" action="/whatsapp/link"><button class="filled">Link</button></form>{{end}}
+          </div>
+          {{if or .WhatsApp.Detail .WhatsAppQR}}
+          <div class="body">
+            {{if .WhatsAppQR}}
+            <div class="qr">
+              <img src="/whatsapp/qr.png?t={{.Now}}" alt="WhatsApp pairing code" width="216" height="216">
+              <ol class="steps">
+                <li>Open WhatsApp on your phone.</li>
+                <li>Go to Settings → Linked devices.</li>
+                <li>Tap Link a device and scan this code.</li>
+              </ol>
+            </div>
+            {{else}}<p>{{.WhatsApp.Detail}}</p>{{end}}
+          </div>
+          {{end}}
+        </div>
+
+        <div class="app{{if .Telegram.Open}} open{{end}}">
+          <div class="row">
+            <img class="logo" src="/assets/telegram.webp" alt="" width="44" height="44">
+            <div class="name"><h2>Telegram</h2><div class="sub">{{if .Telegram.Account}}{{.Telegram.Account}}{{else}}Sign in to your own account{{end}}</div></div>
+            {{template "status" .Telegram}}
+            {{if eq .Telegram.State "connected"}}<form class="inline" method="post" action="/telegram/signout"><button class="quiet">Sign out</button></form>{{end}}
+          </div>
+          {{if .Telegram.Open}}
+          <div class="body">
+            {{if not .TelegramConfigured}}
+              <p>Telegram lets an app sign in only with an API ID of its own. It takes a minute:</p>
+              <ol class="steps">
+                <li>Sign in at <a href="https://my.telegram.org/apps" target="_blank" rel="noopener">my.telegram.org</a>, open API development tools and create an app (any name).</li>
+                <li>Set its <code>api_id</code> and <code>api_hash</code> as <code>TELEGRAM_API_ID</code> and <code>TELEGRAM_API_HASH</code> in your hosting dashboard, and redeploy.</li>
+              </ol>
+            {{else if eq .Telegram.Detail "code"}}
+              <p>Telegram sent a login code to your Telegram app.</p>
+              <form class="field" method="post" action="/telegram/code"><input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="Login code" aria-label="Login code" required autofocus><button class="filled">Sign in</button></form>
+            {{else if eq .Telegram.Detail "password"}}
+              <p>Your account has two-step verification. Enter your cloud password.</p>
+              <form class="field" method="post" action="/telegram/password"><input type="password" name="password" placeholder="Cloud password" aria-label="Cloud password" required autofocus><button class="filled">Sign in</button></form>
+            {{else if or (eq .Telegram.State "not connected") (eq .Telegram.State "error")}}
+              {{if .Telegram.Detail}}<p>{{.Telegram.Detail}}</p>{{end}}
+              <form class="field" method="post" action="/telegram/phone"><input type="tel" name="phone" placeholder="Phone number, e.g. +44 7700 900123" aria-label="Phone number" autocomplete="tel" required><button class="filled">Send code</button></form>
+            {{else}}<p>{{.Telegram.Detail}}</p>{{end}}
+          </div>
+          {{end}}
+        </div>
+
+        <div class="app{{if .Slack.Open}} open{{end}}">
+          <div class="row">
+            <img class="logo" src="/assets/slack.webp" alt="" width="44" height="44">
+            <div class="name"><h2>Slack</h2><div class="sub">{{if .Slack.Account}}{{.Slack.Account}}{{else}}Channels and direct messages you are in{{end}}</div></div>
+            {{template "status" .Slack}}
+            {{if ne .Slack.State "not connected"}}<form class="inline" method="post" action="/slack/disconnect"><button class="quiet">Disconnect</button></form>{{end}}
+          </div>
+          {{if .Slack.Open}}
+          <div class="body">
+            {{if .Slack.Detail}}<p>{{.Slack.Detail}}</p>{{end}}
+            {{if eq .Slack.State "not connected"}}
+              <ol class="steps">
+                <li><a href="{{.SlackAppURL}}" target="_blank" rel="noopener">Create the ConnectChats Slack app</a>: pick your workspace, then Next and Create.</li>
+                <li>Click <b>Install to Workspace</b> and allow it.</li>
+                <li>Copy the <b>User OAuth Token</b> (it starts with <code>xoxp-</code>) from OAuth &amp; Permissions.</li>
+              </ol>
+              <form class="field" method="post" action="/slack/connect"><input type="password" name="token" placeholder="xoxp-…" aria-label="Slack user token" required><button class="filled">Connect</button></form>
+            {{end}}
+          </div>
+          {{end}}
+        </div>
+      </div>
+    </section>
+
+    <section id="ai">
+      <h1>AI apps</h1>
+      <p class="lead">Your AI app lists, reads and searches these chats over MCP. It signs in with your <code>ACCESS_TOKEN</code>.</p>
+      <div class="card">
+        <h2>MCP endpoint</h2>
+        <div class="endpoint"><code>{{.MCPURL}}</code></div>
+      </div>
+      <div class="card">
+        <h2>Claude Code</h2>
+        <pre>claude mcp add --transport http connectchats {{.MCPURL}} \
+  --header "Authorization: Bearer $ACCESS_TOKEN"</pre>
+      </div>
+      <div class="card">
+        <h2>Claude, ChatGPT and other apps that take a URL</h2>
+        <p>Add a custom connector with this address, and keep it private: it holds your token.</p>
+        <pre>{{.MCPURL}}/&lt;ACCESS_TOKEN&gt;</pre>
+      </div>
+      <div class="notice info spaced">{{template "icon-shield"}}<span>The tools only read. Messages leave this instance only when your AI app asks for them, and then go to that app's provider.</span></div>
+    </section>
+    <footer>ConnectChats self-hosted {{.Version}} · <a href="https://connectchats.com">connectchats.com</a> is the hosted service</footer>
+  </main>
+</div>
+{{end}}
+</body>
+</html>
