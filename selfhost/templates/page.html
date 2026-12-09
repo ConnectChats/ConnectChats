@@ -168,6 +168,7 @@
     <section id="passkeys">
       <h1>Passkeys</h1>
       <p class="lead">The dashboard signs in with these. Add one on each device you use, so losing one does not lock you out.</p>
+      {{if .Passkeys}}
       <div class="list">
         {{range .Passkeys}}
         <div class="app">
@@ -179,6 +180,7 @@
         </div>
         {{end}}
       </div>
+      {{end}}
       <form class="field" data-passkey="register" method="post" action="/">
         <div class="notice" data-error hidden>{{template "icon-alert"}}<span></span></div>
         <button class="tonal">{{template "icon-key"}}Add a passkey</button>

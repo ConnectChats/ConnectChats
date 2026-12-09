@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -81,5 +82,19 @@ func TestSlackParts(t *testing.T) {
 	}
 	if got := tsTime("1765000000.000123"); !got.Equal(time.Unix(1765000000, 123000)) {
 		t.Errorf("tsTime = %v", got)
+	}
+}
+
+// With no passkeys (a session from before any was made), the Passkeys section shows only its button, not an
+// empty tinted list.
+func TestPageWithoutPasskeys(t *testing.T) {
+	var out strings.Builder
+	if err := page.Execute(&out, pageData{SignedIn: true, WhatsApp: view(Status{State: stateOff}), Telegram: view(Status{State: stateOff}), Slack: view(Status{State: stateOff})}); err != nil {
+		t.Fatal(err)
+	}
+	html := out.String()
+	section := html[strings.Index(html, `id="passkeys"`):]
+	if strings.Contains(section, `class="list"`) || !strings.Contains(section, "Add a passkey") {
+		t.Fatal("the empty passkey list is drawn")
 	}
 }
