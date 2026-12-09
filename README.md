@@ -23,9 +23,9 @@ ConnectChats is a plugin for your AI assistant. Link WhatsApp, Telegram, or Slac
 ## Host it yourself in one click
 
 <p>
-  <a href="https://render.com/deploy?repo=https://github.com/ConnectChats/ConnectChats"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render" height="32"></a>
-  <a href="https://www.heroku.com/deploy?template=https://github.com/ConnectChats/ConnectChats"><img src="https://www.herokucdn.com/deploy/button.svg" alt="Deploy to Heroku" height="32"></a>
-  <a href="https://cloud.digitalocean.com/apps/new?repo=https://github.com/ConnectChats/ConnectChats/tree/main"><img src="https://www.deploytodo.com/do-btn-blue.svg" alt="Deploy to DigitalOcean" height="32"></a>
+  <a href="https://render.com/deploy?repo=https://github.com/ConnectChats/ConnectChats"><img src="docs/images/deploy-render.svg" alt="Deploy to Render" height="32"></a>
+  <a href="https://www.heroku.com/deploy?template=https://github.com/ConnectChats/ConnectChats"><img src="docs/images/deploy-heroku.svg" alt="Deploy to Heroku" height="32"></a>
+  <a href="https://cloud.digitalocean.com/apps/new?repo=https://github.com/ConnectChats/ConnectChats/tree/main"><img src="docs/images/deploy-digitalocean.svg" alt="Deploy to DigitalOcean" height="32"></a>
   <a href="https://codespaces.new/ConnectChats/ConnectChats?quickstart=1"><img src="https://github.com/codespaces/badge.svg" alt="Open in GitHub Codespaces" height="32"></a>
 </p>
 

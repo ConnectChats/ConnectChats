@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" height="32" viewBox="0 0 212 32" width="212">
+  <path d="M6.5.5H36v31H6.5C3.46243 31.5 1 29.0376 1 26V6C1 2.96243 3.46243.5 6.5.5z" fill="#2f363d" stroke="#444d56"/>
+  <g transform="translate(10.75 8.25) scale(0.645833)" fill="#fff">
+    <path d="M12.04 0C5.408-.02.005 5.37.005 11.992h4.638c0-4.923 4.882-8.731 10.064-6.855a6.95 6.95 0 0 1 4.147 4.148c1.889 5.177-1.924 10.055-6.84 10.064v-4.61H7.391v4.623h4.61V24c7.86 0 13.967-7.588 11.397-15.83-1.115-3.59-3.985-6.446-7.575-7.575A12.8 12.8 0 0 0 12.039 0zM7.39 19.362H3.828v3.564H7.39zm-3.563 0v-2.978H.85v2.978z"/>
+  </g>
+  <path d="M36 .5h169.5c3.038 0 5.5 2.46243 5.5 5.5v20c0 3.0376-2.462 5.5-5.5 5.5H36z" fill="#24292e" stroke="#444d56"/>
+  <text x="123.5" y="21" fill="#fff" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="500">Deploy to DigitalOcean</text>
+</svg>
