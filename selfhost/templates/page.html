@@ -4,6 +4,7 @@
 {{define "icon-logout"}}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></svg>{{end}}
 {{define "icon-alert"}}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>{{end}}
 {{define "icon-shield"}}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>{{end}}
+{{define "icon-key"}}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg>{{end}}
 {{define "status"}}<span class="status {{.Class}}">{{.Label}}</span>{{end}}
 <!DOCTYPE html>
 <html lang="en">
@@ -24,13 +25,24 @@
 </header>
 {{if not .SignedIn}}
 <main class="signin">
+  {{if and .HasPasskey (not .Recover)}}
   <h1>Sign in to your ConnectChats</h1>
-  <p class="lead">Enter the <code>ACCESS_TOKEN</code> from your hosting dashboard. It was generated when you deployed this instance.</p>
-  {{if .Error}}<div class="notice">{{template "icon-alert"}}<span>{{.Error}}</span></div>{{end}}
-  <form class="field" method="post" action="/login">
-    <input type="password" name="token" placeholder="Access token" autocomplete="current-password" aria-label="Access token" required autofocus>
-    <button class="filled">Sign in</button>
+  <p class="lead">Use the passkey you made for this instance: your fingerprint, face or device PIN.</p>
+  <form class="field" data-passkey="login" method="post" action="/">
+    <div class="notice" data-error hidden>{{template "icon-alert"}}<span></span></div>
+    <button class="filled big">{{template "icon-key"}}Sign in with a passkey</button>
   </form>
+  <p class="hint"><a href="/?recover">Lost your passkey?</a></p>
+  {{else}}
+  <h1>{{if .HasPasskey}}Add a passkey{{else}}Create your passkey{{end}}</h1>
+  <p class="lead">{{if .HasPasskey}}If you lost your passkeys, make a new one with the <code>ACCESS_TOKEN</code> from your hosting dashboard.{{else}}This instance signs in with a passkey: your fingerprint, face or device PIN. To make sure the first one is yours, enter the <code>ACCESS_TOKEN</code> from your hosting dashboard. You need it only this once.{{end}}</p>
+  <form class="field" data-passkey="register" method="post" action="/">
+    <div class="notice" data-error hidden>{{template "icon-alert"}}<span></span></div>
+    <input type="password" name="token" placeholder="Access token" autocomplete="off" aria-label="Access token" required autofocus>
+    <button class="filled">{{template "icon-key"}}Create passkey</button>
+  </form>
+  {{if .HasPasskey}}<p class="hint"><a href="/">Back to sign-in</a></p>{{end}}
+  {{end}}
   <footer>ConnectChats self-hosted {{.Version}} · <a href="https://connectchats.com">connectchats.com</a> is the hosted service</footer>
 </main>
 {{else}}
@@ -38,6 +50,7 @@
   <nav class="rail" aria-label="Main">
     <a class="item active" href="#apps"><span class="bubble">{{template "icon-chats"}}</span>Chat apps</a>
     <a class="item" href="#ai"><span class="bubble">{{template "icon-ai"}}</span>AI apps</a>
+    <a class="item" href="#passkeys"><span class="bubble">{{template "icon-key"}}</span>Passkeys</a>
     <div class="account">
       <span class="bubble">{{template "icon-user"}}</span>
       <span class="who">Your instance<small>Self-hosted {{.Version}}</small></span>
@@ -135,7 +148,7 @@
 
     <section id="ai">
       <h1>AI apps</h1>
-      <p class="lead">Your AI app lists, reads and searches these chats over MCP. It signs in with your <code>ACCESS_TOKEN</code>.</p>
+      <p class="lead">Your AI app lists, reads and searches these chats over MCP. It signs in with the <code>ACCESS_TOKEN</code> from your hosting dashboard.</p>
       <div class="card">
         <h2>MCP endpoint</h2>
         <div class="endpoint"><code>{{.MCPURL}}</code></div>
@@ -152,9 +165,29 @@
       </div>
       <div class="notice info spaced">{{template "icon-shield"}}<span>The tools only read. Messages leave this instance only when your AI app asks for them, and then go to that app's provider.</span></div>
     </section>
+    <section id="passkeys">
+      <h1>Passkeys</h1>
+      <p class="lead">The dashboard signs in with these. Add one on each device you use, so losing one does not lock you out.</p>
+      <div class="list">
+        {{range .Passkeys}}
+        <div class="app">
+          <div class="row">
+            <span class="logo key">{{template "icon-key"}}</span>
+            <div class="name"><h2>{{.Name}}</h2><div class="sub">Added {{.Created.Format "Jan 2, 2006"}}{{if .LastUsed}} · last used {{.LastUsed.Format "Jan 2, 15:04"}} UTC{{end}}</div></div>
+            {{if gt (len $.Passkeys) 1}}<form class="inline" method="post" action="/passkey/delete"><input type="hidden" name="id" value="{{.ID}}"><button class="quiet">Remove</button></form>{{end}}
+          </div>
+        </div>
+        {{end}}
+      </div>
+      <form class="field" data-passkey="register" method="post" action="/">
+        <div class="notice" data-error hidden>{{template "icon-alert"}}<span></span></div>
+        <button class="tonal">{{template "icon-key"}}Add a passkey</button>
+      </form>
+    </section>
     <footer>ConnectChats self-hosted {{.Version}} · <a href="https://connectchats.com">connectchats.com</a> is the hosted service</footer>
   </main>
 </div>
 {{end}}
+<script src="/assets/passkey.js?v={{.StyleVersion}}" defer></script>
 </body>
 </html>

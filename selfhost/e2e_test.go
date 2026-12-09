@@ -68,13 +68,14 @@ func TestDashboardSlackMCP(t *testing.T) {
 	defer api.Close()
 	slack := NewSlack(store)
 	slack.apiBase = api.URL
-	srv := httptest.NewServer(routes(store, &Dashboard{auth: auth, store: store, whatsapp: wa, slack: slack}, token, 100))
+	srv := httptest.NewServer(routes(store, &Dashboard{auth: auth, passkeys: NewPasskeys(store, auth, ""), store: store, whatsapp: wa, slack: slack}, token, 100))
 	defer srv.Close()
+	srv.URL = strings.Replace(srv.URL, "127.0.0.1", "localhost", 1) // WebAuthn takes a domain, not an IP address
 
 	jar, _ := cookiejar.New(nil)
-	browser := &http.Client{Jar: jar}
+	client := &http.Client{Jar: jar}
 	get := func(path string) (int, string) {
-		resp, err := browser.Get(srv.URL + path)
+		resp, err := client.Get(srv.URL + path)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -83,7 +84,7 @@ func TestDashboardSlackMCP(t *testing.T) {
 		return resp.StatusCode, string(b)
 	}
 	post := func(path string, form url.Values) (int, string) {
-		resp, err := browser.PostForm(srv.URL+path, form)
+		resp, err := client.PostForm(srv.URL+path, form)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -92,17 +93,18 @@ func TestDashboardSlackMCP(t *testing.T) {
 		return resp.StatusCode, string(b)
 	}
 
-	// Signed out: only the sign-in form, and actions are refused.
-	if code, body := get("/"); code != 200 || !strings.Contains(body, `action="/login"`) || strings.Contains(body, "WhatsApp") {
+	// Signed out: only the passkey page, and actions are refused.
+	if code, body := get("/"); code != 200 || !strings.Contains(body, `data-passkey="register"`) || strings.Contains(body, "WhatsApp") {
 		t.Fatalf("signed-out page %d", code)
 	}
 	if code, _ := post("/slack/connect", url.Values{"token": {"xoxp-test"}}); code != http.StatusUnauthorized {
 		t.Fatalf("action while signed out: %d", code)
 	}
-	if _, body := post("/login", url.Values{"token": {"wrong"}}); !strings.Contains(body, "That is not the access token") {
-		t.Fatal("wrong token signed in")
+	b := &browser{t: t, base: srv.URL, client: client}
+	if code := b.register(newAuthenticator(t), token); code != 200 {
+		t.Fatalf("passkey: %d", code)
 	}
-	if code, body := post("/login", url.Values{"token": {token}}); code != 200 || !strings.Contains(body, `action="/whatsapp/link"`) || !strings.Contains(body, srv.URL+"/mcp") {
+	if code, body := get("/"); code != 200 || !strings.Contains(body, `action="/whatsapp/link"`) || !strings.Contains(body, srv.URL+"/mcp") {
 		t.Fatalf("dashboard %d", code)
 	}
 
@@ -116,7 +118,7 @@ func TestDashboardSlackMCP(t *testing.T) {
 	req, _ := http.NewRequest(http.MethodPost, srv.URL+"/slack/connect", strings.NewReader("token=xoxp-test"))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.Header.Set("Sec-Fetch-Site", "cross-site")
-	resp, err := browser.Do(req)
+	resp, err := client.Do(req)
 	if err != nil {
 		t.Fatal(err)
 	}

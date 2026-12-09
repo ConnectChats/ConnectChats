@@ -11,7 +11,7 @@
       "generator": "secret"
     },
     "ACCESS_TOKEN": {
-      "description": "Signs you in to the dashboard and authorizes your AI app. Generated for you: find it under Settings → Config Vars.",
+      "description": "Authorizes your AI app, and is asked once when you create your first passkey. Generated for you: find it under Settings → Config Vars.",
       "generator": "secret"
     },
     "TELEGRAM_API_ID": {

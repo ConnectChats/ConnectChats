@@ -39,3 +39,12 @@ create table if not exists settings (
     key   text primary key,
     value text not null
 );
+
+-- The owner's passkeys: the dashboard signs in with them.
+create table if not exists passkeys (
+    id           text primary key,
+    name         text not null,
+    credential   jsonb not null,
+    created_at   timestamptz not null default now(),
+    last_used_at timestamptz
+);

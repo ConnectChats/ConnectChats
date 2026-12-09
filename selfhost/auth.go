@@ -1,13 +1,12 @@
 package main
 
-// The dashboard is for the instance's owner only. Signing in takes the ACCESS_TOKEN; the session is a cookie
-// holding its expiry and an HMAC of it under a key derived from ENCRYPTION_SECRET.
+// The dashboard is for the instance's owner only. Signing in takes a passkey (passkeys.go); the session is a
+// cookie holding its expiry and an HMAC of it under a key derived from ENCRYPTION_SECRET.
 
 import (
 	"crypto/hkdf"
 	"crypto/hmac"
 	"crypto/sha256"
-	"crypto/subtle"
 	"net/http"
 	"strconv"
 	"strings"
@@ -55,16 +54,11 @@ func secure(r *http.Request) bool {
 	return r.TLS != nil || r.Header.Get("X-Forwarded-Proto") == "https"
 }
 
-func (a *Auth) Login(w http.ResponseWriter, r *http.Request) {
-	given := strings.TrimSpace(r.PostFormValue("token"))
-	if given == "" || subtle.ConstantTimeCompare([]byte(given), []byte(a.token)) != 1 {
-		http.Redirect(w, r, "/?error=token", http.StatusSeeOther)
-		return
-	}
+// Start signs the owner in on this browser, after a passkey proved who they are.
+func (a *Auth) Start(w http.ResponseWriter, r *http.Request) {
 	expiry := strconv.FormatInt(time.Now().Add(sessionLength).Unix(), 10)
 	http.SetCookie(w, &http.Cookie{Name: sessionCookie, Value: expiry + "." + a.sign(expiry), Path: "/", MaxAge: int(sessionLength.Seconds()),
 		HttpOnly: true, Secure: secure(r), SameSite: http.SameSiteStrictMode})
-	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
 func (a *Auth) Logout(w http.ResponseWriter, r *http.Request) {

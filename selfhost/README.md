@@ -6,7 +6,11 @@ One Go binary and a Postgres database. The [deploy buttons](../README.md#host-it
 
 ## After deploying
 
-Open the app's URL and sign in with the `ACCESS_TOKEN` from your hosting dashboard (Render: Environment; Heroku: Settings → Config Vars; DigitalOcean: the value you entered).
+Open the app's URL and create your passkey. The dashboard signs in with passkeys only: your fingerprint, face or device PIN.
+
+To make sure the first passkey is yours, and not made by someone who found the address before you, creating it asks once for the `ACCESS_TOKEN` from your hosting dashboard (Render: Environment; Heroku: Settings → Config Vars; DigitalOcean: the value you entered). Add a passkey on each device you use from the Passkeys section. If you lose them all, **Lost your passkey?** on the sign-in page makes a new one with the token.
+
+Passkeys need the instance to be opened by its domain name over https, or on `localhost`; the hosting platforms above give you an https address.
 
 ### WhatsApp
 
@@ -59,7 +63,7 @@ All three only read. Nothing is ever sent from your accounts.
 |---|---|
 | `DATABASE_URL` | Postgres connection string. Required. |
 | `ENCRYPTION_SECRET` | Wraps the data key and the stored Telegram session and Slack token. At least 16 characters. Required. **Never change it**: what is stored opens only with the secret it was stored under. |
-| `ACCESS_TOKEN` | Signs in to the dashboard and authorizes AI apps at `/mcp`. At least 16 characters. Required. |
+| `ACCESS_TOKEN` | Authorizes AI apps at `/mcp`, and makes the dashboard's first passkey (or a new one when all are lost). At least 16 characters. Required. |
 | `TELEGRAM_API_ID`, `TELEGRAM_API_HASH` | From [my.telegram.org](https://my.telegram.org/apps). Without them the Telegram card says how to get them. |
 | `PUBLIC_URL` | The app's URL, for the addresses the dashboard shows. Render's `RENDER_EXTERNAL_URL` and DigitalOcean's `APP_URL` are read when it is not set; otherwise the request's host is used. |
 | `PORT` | 8080 when not set. |
@@ -88,7 +92,7 @@ WhatsApp and Telegram stay connected only while the instance runs, so pick a pla
   docker compose up --build
   ```
 
-  Then open http://localhost:8080. Nothing needs to reach the instance from outside, so it works behind NAT.
+  Then open http://localhost:8080 (passkeys work on `localhost` without https). Nothing needs to reach the instance from outside, so it works behind NAT.
 
 Run one copy at a time: two instances linked to the same WhatsApp take the connection from each other.
 

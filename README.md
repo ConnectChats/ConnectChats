@@ -29,7 +29,7 @@ ConnectChats is a plugin for your AI assistant. Link WhatsApp, Telegram, or Slac
   <a href="https://codespaces.new/ConnectChats/ConnectChats?quickstart=1"><img src="https://github.com/codespaces/badge.svg" alt="Open in GitHub Codespaces" height="32"></a>
 </p>
 
-Each button deploys **ConnectChats self-hosted** from [`selfhost/`](selfhost/) with a Postgres database. Sign in to its dashboard with the generated `ACCESS_TOKEN`, then:
+Each button deploys **ConnectChats self-hosted** from [`selfhost/`](selfhost/) with a Postgres database. Open its dashboard, create your passkey, then:
 
 - **WhatsApp**: scan a QR code, as for WhatsApp Web. Recent history comes over, then every new message.
 - **Telegram**: sign in to your own account with your phone number and login code. Needs an API ID from [my.telegram.org](https://my.telegram.org/apps).

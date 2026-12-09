@@ -1,12 +1,13 @@
 // Command connectchats is ConnectChats you host yourself: it links your WhatsApp, Telegram and Slack, stores
-// their messages sealed with go/seal, and serves them to your AI app over MCP. A dashboard, signed in with the
-// access token, connects each app.
+// their messages sealed with go/seal, and serves them to your AI app over MCP. A dashboard, signed in with a
+// passkey, connects each app.
 //
 // Configuration, all from the environment:
 //
 //	DATABASE_URL        Postgres connection string (required)
 //	ENCRYPTION_SECRET   wraps the data key and connector credentials; at least 16 characters; never change it (required)
-//	ACCESS_TOKEN        signs in to the dashboard and authorizes AI apps at /mcp; at least 16 characters (required)
+//	ACCESS_TOKEN        authorizes AI apps at /mcp, and makes the dashboard's first passkey (or a new one when all
+//	                    are lost); at least 16 characters (required)
 //	TELEGRAM_API_ID     from https://my.telegram.org; with TELEGRAM_API_HASH, enables the Telegram connector
 //	TELEGRAM_API_HASH
 //	PUBLIC_URL          the instance's URL, for the addresses the dashboard shows (RENDER_EXTERNAL_URL and
@@ -98,7 +99,7 @@ func run() error {
 		go telegram.Run(ctx)
 	}
 
-	dash := &Dashboard{auth: auth, store: store, whatsapp: whatsapp, telegram: telegram, slack: slack, publicURL: publicURL}
+	dash := &Dashboard{auth: auth, passkeys: NewPasskeys(store, auth, publicURL), store: store, whatsapp: whatsapp, telegram: telegram, slack: slack, publicURL: publicURL}
 	srv := &http.Server{Addr: ":" + port, Handler: routes(store, dash, token, scan), ReadHeaderTimeout: 10 * time.Second}
 	go func() {
 		<-ctx.Done()

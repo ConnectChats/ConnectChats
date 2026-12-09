@@ -25,14 +25,17 @@ var assets embed.FS
 
 var page = template.Must(template.New("page").Parse(pageHTML))
 
-// styleVersion changes with the stylesheet, so a browser that cached an older one fetches it again.
+// styleVersion changes with the stylesheet and the script, so a browser that cached older ones fetches them again.
 var styleVersion = func() string {
-	css, err := assets.ReadFile("assets/style.css")
-	if err != nil {
-		panic(err)
+	h := sha256.New()
+	for _, name := range []string{"assets/style.css", "assets/passkey.js"} {
+		b, err := assets.ReadFile(name)
+		if err != nil {
+			panic(err)
+		}
+		h.Write(b)
 	}
-	sum := sha256.Sum256(css)
-	return hex.EncodeToString(sum[:4])
+	return hex.EncodeToString(h.Sum(nil)[:4])
 }()
 
 type connectorView struct {
@@ -51,6 +54,9 @@ func view(s Status) connectorView {
 
 type pageData struct {
 	SignedIn           bool
+	HasPasskey         bool // a passkey exists: the signed-out page signs in, instead of making the first one
+	Recover            bool // the signed-out page adds a passkey with the access token
+	Passkeys           []Passkey
 	Error              string
 	Refresh            bool
 	Stats              Stats
@@ -69,6 +75,7 @@ type pageData struct {
 // Dashboard serves the owner's page and the actions on it.
 type Dashboard struct {
 	auth      *Auth
+	passkeys  *Passkeys
 	store     *Store
 	whatsapp  *WhatsApp
 	telegram  *Telegram // nil without TELEGRAM_API_ID and TELEGRAM_API_HASH
@@ -90,7 +97,7 @@ func (d *Dashboard) baseURL(r *http.Request) string {
 func (d *Dashboard) render(w http.ResponseWriter, data pageData) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
 	w.Header().Set("Referrer-Policy", "no-referrer")
 	if err := page.Execute(w, data); err != nil {
 		slog.Error("page", "err", err)
@@ -99,13 +106,17 @@ func (d *Dashboard) render(w http.ResponseWriter, data pageData) {
 
 func (d *Dashboard) Home(w http.ResponseWriter, r *http.Request) {
 	data := pageData{Version: version, StyleVersion: styleVersion, Error: r.URL.Query().Get("error"), Now: time.Now().UnixNano()}
+	keys, err := d.store.Passkeys(r.Context())
+	if err != nil {
+		http.Error(w, "database unavailable", http.StatusServiceUnavailable)
+		return
+	}
+	data.HasPasskey, data.Recover = len(keys) > 0, r.URL.Query().Has("recover")
 	if !d.auth.SignedIn(r) {
-		if data.Error == "token" {
-			data.Error = "That is not the access token."
-		}
 		d.render(w, data)
 		return
 	}
+	data.Passkeys = keys
 	st, err := d.store.Stats(r.Context())
 	if err != nil {
 		http.Error(w, "database unavailable", http.StatusServiceUnavailable)
@@ -176,7 +187,13 @@ func (d *Dashboard) Routes(mux *http.ServeMux) {
 	}
 	mux.HandleFunc("GET /{$}", d.Home)
 	mux.Handle("GET /assets/", cacheFor(24*time.Hour, http.FileServerFS(assets)))
-	mux.HandleFunc("POST /login", d.auth.Login)
+	mux.HandleFunc("POST /passkey/register/begin", d.passkeys.RegisterBegin)
+	mux.HandleFunc("POST /passkey/register/finish", d.passkeys.RegisterFinish)
+	mux.HandleFunc("POST /passkey/login/begin", d.passkeys.LoginBegin)
+	mux.HandleFunc("POST /passkey/login/finish", d.passkeys.LoginFinish)
+	mux.HandleFunc("POST /passkey/delete", d.act(func(ctx context.Context, r *http.Request) error {
+		return d.store.DeletePasskey(ctx, r.PostFormValue("id"))
+	}))
 	mux.HandleFunc("POST /logout", d.auth.Logout)
 	mux.HandleFunc("GET /whatsapp/qr.png", d.auth.Require(d.QR))
 	mux.HandleFunc("POST /whatsapp/link", d.act(func(ctx context.Context, r *http.Request) error { return d.whatsapp.Pair() }))
