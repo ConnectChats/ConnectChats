@@ -6,7 +6,7 @@
 [![Go version](https://img.shields.io/github/go-mod/go-version/ConnectChats/ConnectChats?filename=go%2Fgo.mod&logo=go&logoColor=white)](go/go.mod)
 [![TypeScript](https://img.shields.io/badge/TypeScript-WebCrypto-3178C6?logo=typescript&logoColor=white)](crypto.ts)
 [![Encryption](https://img.shields.io/badge/encryption-X25519%20%C2%B7%20AES--256--GCM-2ea44f?logo=letsencrypt&logoColor=white)](#how-it-works)
-[![License: FSL-1.1-ALv2 and AGPL-3.0](https://img.shields.io/badge/license-FSL--1.1--ALv2%20%7C%20AGPL--3.0-blue)](#license)
+[![License: MIT and AGPL-3.0](https://img.shields.io/badge/license-MIT%20%7C%20AGPL--3.0-blue)](#license)
 
 [![GitHub stars](https://img.shields.io/github/stars/ConnectChats/ConnectChats?logo=github)](https://github.com/ConnectChats/ConnectChats/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/ConnectChats/ConnectChats)](https://github.com/ConnectChats/ConnectChats/commits/main)
@@ -165,5 +165,5 @@ Please report a weakness privately, through "Report a vulnerability" on this rep
 
 ## License
 
-- **The encryption core** (`crypto.ts`, `worker/`, `go/` and the rest of the repository outside `selfhost/`): [Functional Source License 1.1, Apache 2.0 future license](LICENSE.md) (FSL-1.1-ALv2), copyright Qualtir. You may use, change and self-host it for any purpose except offering it to others as a commercial product or service that competes with ConnectChats. Two years after each version is published, that version is also available under the Apache License 2.0. `go/` is in addition available under the GNU AGPL-3.0, so that the self-hosted version can link it.
+- **The encryption core** (`crypto.ts`, `worker/`, `go/` and the rest of the repository outside `selfhost/`): [MIT License](LICENSE), copyright Qualtir.
 - **The self-hosted version** (`selfhost/`): [GNU AGPL-3.0](selfhost/LICENSE). Its bridges link mautrix's connectors, which are AGPL-3.0, so the whole program is: you may run, change and share it, and whoever offers a changed version to others over a network must offer them its source.
