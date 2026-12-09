@@ -2,7 +2,7 @@
 version: 2
 updates:
   - package-ecosystem: gomod
-    directories: ["/go", "/selfhost"]
+    directories: ["/go", "/selfhost", "/selfhost/bridgekit", "/selfhost/bridges/*"]
     schedule: { interval: weekly }
     groups:
       go: { patterns: ["*"] }

@@ -1,3 +1,11 @@
+# Licenses of this repository
+
+Everything in this repository is under the Functional Source License below, except:
+
+- `selfhost/`, the self-hosted version, which is under the GNU Affero General Public License 3.0 (`selfhost/LICENSE`);
+- `go/`, which Qualtir also makes available under the GNU Affero General Public License 3.0, at your choice, so
+  that the self-hosted version can link it.
+
 # Functional Source License, Version 1.1, ALv2 Future License
 
 ## Abbreviation

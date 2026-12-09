@@ -14,6 +14,7 @@
 //	                    APP_URL are read when it is not set; otherwise the request's host is used)
 //	PORT                8080 when not set
 //	SEARCH_SCAN         how many of the newest messages search_messages opens, 5000 when not set
+//	BRIDGES_DIR         where the bridge-<network> programs are; "bridges" beside this binary when not set
 package main
 
 import (
@@ -23,6 +24,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"syscall"
@@ -99,7 +101,14 @@ func run() error {
 		go telegram.Run(ctx)
 	}
 
-	dash := &Dashboard{auth: auth, passkeys: NewPasskeys(store, auth, publicURL), store: store, whatsapp: whatsapp, telegram: telegram, slack: slack, publicURL: publicURL}
+	dir := env("BRIDGES_DIR")
+	if dir == "" {
+		exe, _ := os.Executable()
+		dir = filepath.Join(filepath.Dir(exe), "bridges")
+	}
+	bridges := FindBridges(dir, dbURL, store)
+	bridges.Run(ctx)
+	dash := &Dashboard{bridges: bridges, auth: auth, passkeys: NewPasskeys(store, auth, publicURL), store: store, whatsapp: whatsapp, telegram: telegram, slack: slack, publicURL: publicURL}
 	srv := &http.Server{Addr: ":" + port, Handler: routes(store, dash, token, scan), ReadHeaderTimeout: 10 * time.Second}
 	go func() {
 		<-ctx.Done()
@@ -107,7 +116,7 @@ func run() error {
 		defer cancel()
 		_ = srv.Shutdown(shutdown)
 	}()
-	slog.Info("listening", "port", port, "telegram", telegram != nil)
+	slog.Info("listening", "port", port, "telegram", telegram != nil, "bridges", len(bridges.All()))
 	if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
 		return err
 	}

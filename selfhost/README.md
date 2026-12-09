@@ -1,8 +1,8 @@
 # ConnectChats self-hosted
 
-ConnectChats on your own server. Link **WhatsApp**, **Telegram** and **Slack**; their messages are stored encrypted with the [encryption core](../README.md#how-it-works) in this repository, and your AI app (Claude, ChatGPT, Gemini, Cursor…) lists, reads and searches them over MCP.
+ConnectChats on your own server. Link **WhatsApp, Telegram, Slack, Discord, Signal, Instagram, Messenger, X, Bluesky, Google Messages, LinkedIn and LINE**; their messages are stored encrypted with the [encryption core](../README.md#how-it-works) in this repository, and your AI app (Claude, ChatGPT, Gemini, Cursor…) lists, reads and searches them over MCP.
 
-One Go binary and a Postgres database. The [deploy buttons](../README.md#host-it-yourself-in-one-click) start both.
+One image and a Postgres database. The [deploy buttons](../README.md#host-it-yourself-in-one-click) start both.
 
 ## After deploying
 
@@ -33,6 +33,30 @@ Your private chats, groups and channels are stored. At every start the newest me
 3. Copy the **User OAuth Token** (`xoxp-…`) and paste it in the dashboard.
 
 The channels, private channels, group messages and direct messages you are in are fetched every minute, with thread replies; the first run fetches the last week.
+
+### Discord, Signal, Instagram, Messenger, X, Bluesky, Google Messages, LinkedIn, LINE
+
+These run as bridges: [mautrix](https://github.com/mautrix)'s connectors (and [beeper/line](https://github.com/beeper/line) for LINE), unchanged, each in a small program of its own (`bridges/<app>`) around [`bridgekit`](bridgekit), which seals what they receive into the same tables as the apps above. A bridge starts the first time you click **Link**, and afterwards whenever the instance starts with an account linked to it, so apps you do not use take no memory.
+
+Each app signs in the way its connector does, and the dashboard shows the steps:
+
+| App | How you sign in |
+|---|---|
+| Discord | Scan a QR code with the Discord app, or email or phone and password |
+| Signal | Scan a QR code: Signal → Settings → Linked devices |
+| Google Messages | Scan a QR code: Messages → Device pairing, or sign in with Google |
+| Instagram, Messenger | Username and password (Messenger Lite), or your browser's cookies |
+| X, LinkedIn | Your browser's cookies, or password |
+| Bluesky | Server, handle and app password |
+| LINE | Email and password |
+
+For a cookie sign-in, sign in to the site in your browser, copy the **Cookie** header of any request to it from the developer tools (Network tab), and paste it into the dashboard. The values stay on your instance.
+
+The hosted service carries fixes of its own to some connectors; the self-hosted version runs them as upstream publishes them, so an app may misbehave here where it works there. Not included:
+
+- **Google Voice**: upstream's connector cannot sign messages for personal accounts and loses its sign-in after 14 days.
+- **KakaoTalk**: its connector needs a profile file made by hand from a device; the dashboard cannot make one.
+- **TikTok**: its connector does not build against the current mautrix.
 
 ### Your AI app
 
@@ -67,6 +91,7 @@ All three only read. Nothing is ever sent from your accounts.
 | `TELEGRAM_API_ID`, `TELEGRAM_API_HASH` | From [my.telegram.org](https://my.telegram.org/apps). Without them the Telegram card says how to get them. |
 | `PUBLIC_URL` | The app's URL, for the addresses the dashboard shows. Render's `RENDER_EXTERNAL_URL` and DigitalOcean's `APP_URL` are read when it is not set; otherwise the request's host is used. |
 | `PORT` | 8080 when not set. |
+| `BRIDGES_DIR` | Where the `bridge-<app>` programs are. `/app/bridges` in the image. |
 | `SEARCH_SCAN` | How many of the newest messages `search_messages` opens. 5000 when not set. |
 
 ## How the messages are kept
@@ -75,11 +100,13 @@ On first start the instance makes a data key (X25519) and stores it wrapped with
 
 This protects a copied database or a lost backup: without `ENCRYPTION_SECRET` the messages do not open. It does not protect against whoever runs the instance, who holds both. Chat titles, sender names and times are stored as they are, as in the service.
 
-**WhatsApp's keys are the exception**: whatsmeow keeps the linked device's keys in its own `whatsmeow_*` tables, unsealed. Whoever has the database can act as that linked device until you remove it on your phone (Linked devices). Protect the database like a password.
+**Sessions are the exception**: the linked device's keys of WhatsApp (and of Messenger's encrypted chats), and the sessions and cookies of the bridged apps, are kept in their connectors' own tables (`whatsmeow_*` in `public`, the rest in a `bridge_<app>` schema per app), unsealed. Whoever has the database can act as those accounts until you sign them out. Protect the database like a password.
 
 ## Hosting notes
 
-WhatsApp and Telegram stay connected only while the instance runs, so pick hosting that does not sleep.
+The chat apps stay connected only while the instance runs, so pick hosting that does not sleep. Each bridge in use takes 30–100 MB of memory; 512 MB is enough for the three built-in apps and a few bridges, 1 GB or more for many.
+
+The deploy buttons start the image the release workflow publishes to `ghcr.io/connectchats/connectchats`, so a deploy does not compile anything.
 
 - **Render**: the Blueprint uses the Starter web service and the Basic database (about $13 a month together). On the free tier the service sleeps when idle and the free database is deleted after 30 days.
 - **Heroku**: Basic dyno and Essential Postgres.
@@ -92,7 +119,7 @@ WhatsApp and Telegram stay connected only while the instance runs, so pick hosti
   docker compose up --build
   ```
 
-  Then open http://localhost:8080 (passkeys work on `localhost` without https). Nothing needs to reach the instance from outside, so it works behind NAT.
+  Then open http://localhost:8080 (passkeys work on `localhost` without https). Nothing needs to reach the instance from outside, so it works behind NAT. `docker compose up --build` builds the image from this repository instead of pulling it; Signal's library makes that take a while.
 
 Run one copy at a time: two instances linked to the same WhatsApp take the connection from each other.
 
@@ -102,8 +129,10 @@ Run one copy at a time: two instances linked to the same WhatsApp take the conne
 cd selfhost
 go test ./...                                   # unit tests
 TEST_DATABASE_URL=postgres://... go test ./...  # and the database and end-to-end tests
+(cd bridgekit && TEST_DATABASE_URL=postgres://... go test ./...)   # bridgev2 with a made-up chat network
+(cd bridges/discord && go build -tags goolm .)  # a bridge; Signal also needs Signal's C library (see Dockerfile)
 ```
 
 ## License
 
-[FSL-1.1-ALv2](../LICENSE.md), like the rest of this repository. Linked libraries keep their own licenses: [whatsmeow](https://github.com/tulir/whatsmeow) (MPL-2.0), [gotd](https://github.com/gotd/td) (MIT). The dashboard embeds Google Sans Flex and JetBrains Mono under the SIL Open Font License (`assets/fonts/`); the WhatsApp, Telegram and Slack logos are their owners' marks, shown to name the apps.
+[GNU AGPL-3.0](LICENSE). The bridges link mautrix's connectors (AGPL-3.0) and other connectors under MIT; the encryption core in `../go` is linked under its AGPL-3.0 option. Linked libraries keep their own licenses: [mautrix-go](https://github.com/mautrix/go) and [whatsmeow](https://github.com/tulir/whatsmeow) (MPL-2.0), [gotd](https://github.com/gotd/td) (MIT), [LINE](https://github.com/beeper/line) (MIT). The dashboard embeds Google Sans Flex and JetBrains Mono under the SIL Open Font License (`assets/fonts/`); the apps' logos are their owners' marks, shown to name the apps.

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 	"time"
@@ -96,5 +97,19 @@ func TestPageWithoutPasskeys(t *testing.T) {
 	section := html[strings.Index(html, `id="passkeys"`):]
 	if strings.Contains(section, `class="list"`) || !strings.Contains(section, "Add a passkey") {
 		t.Fatal("the empty passkey list is drawn")
+	}
+}
+
+func TestBridgeTexts(t *testing.T) {
+	var f []LoginFlow
+	if err := json.Unmarshal([]byte(`[{"id":"qr","name":{"key":"k","text":"QR code"},"description":"Scan it"}]`), &f); err != nil || f[0].Name != "QR code" || f[0].Description != "Scan it" {
+		t.Fatalf("%+v %v", f, err)
+	}
+	got := cookieValues([]CookieField{{ID: "session", Sources: []struct {
+		Type string `json:"type"`
+		Name string `json:"name"`
+	}{{Type: "cookie", Name: "sid"}}}, {ID: "csrf"}}, map[string]string{"csrf": "typed"}, "Cookie: a=1; sid=abc ; b=2")
+	if got["session"] != "abc" || got["csrf"] != "typed" {
+		t.Fatalf("cookies %v", got)
 	}
 }

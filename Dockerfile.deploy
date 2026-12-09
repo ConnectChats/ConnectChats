@@ -1,0 +1,3 @@
+# What Heroku and Railway deploy: the image the release workflow publishes (built from Dockerfile), so a deploy
+# does not compile the bridges and Signal's library again.
+FROM ghcr.io/connectchats/connectchats:latest

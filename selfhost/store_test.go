@@ -23,7 +23,9 @@ func testDB(t *testing.T) *pgxpool.Pool {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := db.Exec(ctx, `drop schema public cascade; create schema public`); err != nil {
+	if _, err := db.Exec(ctx, `do $$ declare s text; begin
+		for s in select schema_name from information_schema.schemata where schema_name like 'bridge\_%' loop execute 'drop schema ' || s || ' cascade'; end loop;
+	end $$; drop schema public cascade; create schema public`); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(db.Close)

@@ -38,11 +38,13 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
-      # Two Go modules: the core (go/) and the self-hosted version (selfhost/), which imports it.
+      # The core (go/), the self-hosted version (selfhost/), bridgekit and the bridges (Signal needs its C library).
       - if: matrix.language == 'go'
         run: |
           (cd go && go build ./...)
           (cd selfhost && go build ./...)
+          (cd selfhost/bridgekit && go build ./...)
+          for b in bluesky discord gmessages instagram line linkedin messenger x; do (cd "selfhost/bridges/$b" && go build -tags goolm .); done
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: /language:${{ matrix.language }}

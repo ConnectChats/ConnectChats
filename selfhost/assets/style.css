@@ -225,3 +225,17 @@ button.big { height: 3rem; padding: 0 1.75rem; font-size: 15px; }
 button:disabled { opacity: .6; cursor: progress; }
 .hint { margin-top: 1rem; color: var(--muted-foreground); font-size: 14px; }
 .app .logo.key { display: grid; place-items: center; background: var(--brand-soft); color: var(--on-brand-soft); }
+
+/* Bridges: more chat apps, their accounts and sign-in steps. */
+h2.group { font-size: 15px; font-weight: 500; color: var(--soft); margin: 2rem 0 .75rem; }
+.account-row { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; padding: .35rem 0; color: var(--foreground); }
+.account-row .muted { color: var(--muted-foreground); font-size: 13px; }
+.flows { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+form.stack { display: grid; gap: .85rem; margin: .5rem 0 1rem; max-width: 30rem; }
+form.stack label { display: grid; gap: .35rem; color: var(--foreground); font-size: 14px; font-weight: 500; }
+form.stack label small { color: var(--muted-foreground); font-weight: 400; font-size: 13px; }
+form.stack input, form.stack select, form.stack textarea { font: inherit; font-size: 15px; padding: .7rem 1rem; border-radius: .75rem; border: 0; background: var(--inset-field); color: var(--foreground); min-width: 0; height: auto; }
+form.stack textarea { font-family: var(--font-mono); font-size: 13px; resize: vertical; }
+form.stack details { color: var(--soft); font-size: 14px; }
+form.stack details label { margin-top: .6rem; }
+p.code { font-family: var(--font-mono); font-size: 28px; letter-spacing: .15em; color: var(--foreground); margin: .5rem 0 1rem; }

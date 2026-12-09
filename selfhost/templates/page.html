@@ -144,6 +144,80 @@
           {{end}}
         </div>
       </div>
+      {{if .Bridges}}
+      <h2 class="group">More chat apps</h2>
+      <div class="list">
+        {{range .Bridges}}{{$n := .Network.ID}}
+        <div class="app{{if .Open}} open{{end}}" id="app-{{$n}}">
+          <div class="row">
+            <img class="logo" src="/assets/{{.Network.Logo}}" alt="" width="44" height="44">
+            <div class="name"><h2>{{.Network.Name}}</h2><div class="sub">{{if .Accounts}}{{range $i, $a := .Accounts}}{{if $i}}, {{end}}{{$a.Name}}{{end}}{{else}}{{.Network.About}}{{end}}</div></div>
+            {{template "status" .Status}}
+            {{if not .Wanted}}<form class="inline" method="post" action="/bridge/{{$n}}/open"><button class="filled">Link</button></form>{{end}}
+            {{if and .Running (not .Login) (not .Choose)}}
+              {{if eq (len .Flows) 1}}<form class="inline" method="post" action="/bridge/{{$n}}/start"><input type="hidden" name="flow" value="{{(index .Flows 0).ID}}"><button class="{{if .Accounts}}quiet{{else}}filled{{end}}">{{if .Accounts}}Add account{{else}}Link{{end}}</button></form>
+              {{else if .Flows}}<a class="button {{if .Accounts}}quiet{{else}}filled{{end}}" href="/?add={{$n}}#app-{{$n}}">{{if .Accounts}}Add account{{else}}Link{{end}}</a>{{end}}
+            {{end}}
+          </div>
+          {{if .Open}}
+          <div class="body">
+            {{if and (not .Running) .Problem}}<p>This app's bridge stopped: {{.Problem}}</p>{{else if and .Wanted (not .Running)}}<p>Starting {{.Network.Name}}…</p>{{end}}
+            {{range .Accounts}}
+            <div class="account-row">
+              <span>{{.Name}}</span>{{template "status" .}}
+              {{if .Message}}<span class="muted">{{.Message}}</span>{{end}}
+              <form class="inline" method="post" action="/bridge/{{$n}}/logout"><input type="hidden" name="account" value="{{.ID}}"><button class="ghost">Sign out</button></form>
+            </div>
+            {{end}}
+            {{if .Choose}}
+              <p>How do you want to sign in?</p>
+              <div class="flows">
+              {{range .Flows}}<form class="inline" method="post" action="/bridge/{{$n}}/start"><input type="hidden" name="flow" value="{{.ID}}"><button class="tonal" title="{{.Description}}">{{.Name}}</button></form>{{end}}
+              <a class="button ghost" href="/#app-{{$n}}">Cancel</a>
+              </div>
+            {{end}}
+            {{with .Login}}
+              {{if .Error}}<div class="notice">{{template "icon-alert"}}<span>{{.Error}}</span></div>{{end}}
+              {{with .Step}}
+                {{if .Instructions}}<p>{{.Instructions}}</p>{{end}}
+                {{if eq .Type "display_and_wait"}}{{with .DisplayWait}}
+                  {{if eq .Type "qr"}}<div class="qr"><img src="/bridge/{{$n}}/qr.png?t={{$.Now}}" alt="Code to scan" width="216" height="216"></div>
+                  {{else if .Data}}<p class="code">{{.Data}}</p>{{end}}
+                {{end}}{{end}}
+                {{if eq .Type "user_input"}}{{with .UserInput}}
+                  <form class="stack" method="post" action="/bridge/{{$n}}/submit">
+                    {{range .Fields}}
+                    <label>{{if .Name}}{{.Name}}{{else}}{{.ID}}{{end}}{{if .Description}}<small>{{.Description}}</small>{{end}}
+                      {{if eq .Type "select"}}<select name="f_{{.ID}}">{{range .Options}}<option>{{.}}</option>{{end}}</select>
+                      {{else}}<input type="{{if eq .Type "password"}}password{{else if eq .Type "phone_number"}}tel{{else if eq .Type "email"}}email{{else}}text{{end}}" name="f_{{.ID}}" value="{{.DefaultValue}}"{{if not .Optional}} required{{end}}{{if eq .Type "2fa_code"}} inputmode="numeric" autocomplete="one-time-code"{{end}}>{{end}}
+                    </label>
+                    {{end}}
+                    <div><button class="filled">Continue</button></div>
+                  </form>
+                {{end}}{{end}}
+                {{if eq .Type "cookies"}}{{with .Cookies}}
+                  <ol class="steps">
+                    <li>In this browser, sign in at <a href="{{.URL}}" target="_blank" rel="noopener">{{.URL}}</a>.</li>
+                    <li>Open the developer tools (Network tab), reload, pick any request to that site and copy its <b>Cookie</b> request header.</li>
+                    <li>Paste it below. The values stay on your instance.</li>
+                  </ol>
+                  <form class="stack" method="post" action="/bridge/{{$n}}/submit">
+                    <label>Cookie header<textarea name="cookie_header" rows="4" placeholder="name=value; other=value…"></textarea></label>
+                    <details><summary>Or enter the values one by one</summary>
+                      {{range .Fields}}<label>{{.ID}}{{range .Sources}}<small>{{.Type}} {{.Name}}</small>{{end}}<input type="password" name="f_{{.ID}}"></label>{{end}}
+                    </details>
+                    <div><button class="filled">Continue</button></div>
+                  </form>
+                {{end}}{{end}}
+              {{end}}
+              <form class="inline" method="post" action="/bridge/{{$n}}/cancel"><button class="ghost">Cancel sign-in</button></form>
+            {{end}}
+          </div>
+          {{end}}
+        </div>
+        {{end}}
+      </div>
+      {{end}}
     </section>
 
     <section id="ai">

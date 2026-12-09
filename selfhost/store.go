@@ -289,3 +289,15 @@ func (s *Store) LastEventID(ctx context.Context, chatID string) (int64, error) {
 	}
 	return *id, nil
 }
+
+// bridgeHasLogins tells whether a bridge has linked accounts, from its own tables (bridgekit keeps them in the
+// schema bridge_<network>), without starting it.
+func (s *Store) bridgeHasLogins(ctx context.Context, network string) bool {
+	var has bool
+	err := s.db.QueryRow(ctx, `select to_regclass($1) is not null`, "bridge_"+network+".user_login").Scan(&has)
+	if err != nil || !has {
+		return false
+	}
+	_ = s.db.QueryRow(ctx, `select exists (select 1 from bridge_`+network+`.user_login)`).Scan(&has)
+	return has
+}

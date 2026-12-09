@@ -65,6 +65,7 @@ type pageData struct {
 	Telegram           connectorView
 	TelegramConfigured bool
 	Slack              connectorView
+	Bridges            []bridgeView
 	SlackAppURL        template.URL
 	MCPURL             string
 	Version            string
@@ -74,6 +75,7 @@ type pageData struct {
 
 // Dashboard serves the owner's page and the actions on it.
 type Dashboard struct {
+	bridges   *Bridges
 	auth      *Auth
 	passkeys  *Passkeys
 	store     *Store
@@ -135,9 +137,15 @@ func (d *Dashboard) Home(w http.ResponseWriter, r *http.Request) {
 		data.Telegram = view(Status{State: stateOff})
 		data.Telegram.Label = "Needs setup"
 	}
+	data.Bridges = d.bridgeViews(r)
+	for _, b := range data.Bridges {
+		if b.Waiting {
+			data.Refresh = true
+		}
+	}
 	// Reload while something is on its way: a WhatsApp code, or a connection being made. Not while Telegram
 	// waits for a code or password, which the reload would wipe from the field.
-	data.Refresh = data.WhatsApp.State == statePairing
+	data.Refresh = data.Refresh || data.WhatsApp.State == statePairing
 	for _, s := range []string{data.WhatsApp.State, data.Telegram.State, data.Slack.State} {
 		if s == stateConnecting {
 			data.Refresh = true
@@ -208,6 +216,7 @@ func (d *Dashboard) Routes(mux *http.ServeMux) {
 		return d.telegram.Password(ctx, r.PostFormValue("password"))
 	}))
 	mux.HandleFunc("POST /telegram/signout", telegram(func(ctx context.Context, r *http.Request) error { return d.telegram.SignOut(ctx) }))
+	d.bridgeRoutes(mux)
 	mux.HandleFunc("POST /slack/connect", d.act(func(ctx context.Context, r *http.Request) error {
 		return d.slack.Connect(ctx, r.PostFormValue("token"))
 	}))

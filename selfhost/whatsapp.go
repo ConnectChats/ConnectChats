@@ -6,7 +6,6 @@ package main
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -14,7 +13,6 @@ import (
 	"sync"
 	"time"
 
-	_ "github.com/jackc/pgx/v5/stdlib"
 	"go.mau.fi/whatsmeow"
 	"go.mau.fi/whatsmeow/proto/waE2E"
 	"go.mau.fi/whatsmeow/store"
@@ -36,7 +34,7 @@ type WhatsApp struct {
 }
 
 func NewWhatsApp(ctx context.Context, st *Store, dbURL string) (*WhatsApp, error) {
-	db, err := sql.Open("pgx", dbURL)
+	db, err := openSchemaDB(dbURL)
 	if err != nil {
 		return nil, err
 	}

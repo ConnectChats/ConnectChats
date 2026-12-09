@@ -1,5 +1,6 @@
-# Run ConnectChats on your own machine, then open http://localhost:8080 and sign in with ACCESS_TOKEN:
+# Run ConnectChats on your own machine, then open http://localhost:8080 and create your passkey:
 #   ENCRYPTION_SECRET=$(openssl rand -hex 32) ACCESS_TOKEN=$(openssl rand -hex 32) docker compose up
+# It pulls the published image; `docker compose up --build` builds it here instead (Signal's library takes a while).
 # Keep ENCRYPTION_SECRET: the stored messages open only with the secret they were stored under.
 services:
   db:
@@ -16,6 +17,7 @@ services:
       retries: 30
 
   app:
+    image: ghcr.io/connectchats/connectchats:latest
     build: .
     restart: unless-stopped
     depends_on:

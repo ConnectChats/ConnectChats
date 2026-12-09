@@ -2,5 +2,6 @@
 !go/
 !selfhost/
 go/**/testdata
-selfhost/testdata
+selfhost/**/testdata
+selfhost/selfhost
 **/*_test.go

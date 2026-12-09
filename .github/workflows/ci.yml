@@ -57,4 +57,15 @@ jobs:
         working-directory: selfhost
         env:
           TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable
-      - run: docker build -t connectchats-selfhost .
+      # bridgekit runs bridgev2 with a made-up chat network against the same database.
+      - run: go vet ./... && go test ./...
+        working-directory: selfhost/bridgekit
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres?sslmode=disable
+      # Every bridge builds against the connector it pins. Signal needs Signal's C library; Dockerfile builds it.
+      - run: |
+          for b in bluesky discord gmessages instagram line linkedin messenger x; do
+            (cd "$b" && go build -tags goolm -o /dev/null .) || exit 1
+          done
+          (cd signal && go vet -tags goolm .)
+        working-directory: selfhost/bridges
