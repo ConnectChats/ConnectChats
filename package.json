@@ -8,9 +8,9 @@
         "digest": "node scripts/digest.mjs"
     },
     "devDependencies": {
-        "@cloudflare/workers-types": "^5.20261109.1",
-        "@types/node": "^24.9.0",
-        "typescript": "^5.9.3",
+        "@cloudflare/workers-types": "^5.20261203.1",
+        "@types/node": "^26.6.11",
+        "typescript": "^7.0.2",
         "vitest": "^5.1.2"
     }
 }
