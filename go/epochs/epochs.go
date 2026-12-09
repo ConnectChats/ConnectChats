@@ -101,6 +101,73 @@ func (s *Store) Forget(userID string) {
 	s.mu.Unlock()
 }
 
+func loginCacheKey(userID, network, loginID string) string {
+	return "login:" + userID + ":" + network + ":" + loginID
+}
+
+// ForgetLogin drops the cached epoch for a linked login after its shared key is created or rotated.
+func (s *Store) ForgetLogin(userID, network, loginID string) {
+	k := loginCacheKey(userID, network, loginID)
+	s.mu.Lock()
+	delete(s.epochs, k)
+	s.generation[k]++
+	s.mu.Unlock()
+}
+
+// CurrentForLogin gives the active epoch for a linked login's shared key, falling back to Current(ctx, userID)
+// when the login has no dedicated key in login_keys.
+func (s *Store) CurrentForLogin(ctx context.Context, userID, network, loginID string) (*Epoch, error) {
+	if network == "" || loginID == "" {
+		return s.Current(ctx, userID)
+	}
+	var keyID, publicKey string
+	err := s.db.QueryRow(ctx, `
+		select id::text, public_key from login_keys
+		where user_id = $1 and network = $2 and login_id = $3 and active
+		order by version desc limit 1`, userID, network, loginID).Scan(&keyID, &publicKey)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return s.Current(ctx, userID)
+	} else if err != nil {
+		return nil, err
+	}
+	cacheKey := loginCacheKey(userID, network, loginID)
+	s.mu.Lock()
+	e := s.epochs[cacheKey]
+	generation := s.generation[cacheKey]
+	s.mu.Unlock()
+	if e != nil && time.Since(e.startedAt) < s.maxAge {
+		var kept bool
+		if err := s.db.QueryRow(ctx, `select exists (select 1 from key_epochs where id = $1 and login_key_id = $2::uuid)`, e.ID, keyID).Scan(&kept); err != nil {
+			return nil, err
+		}
+		if kept {
+			return e, nil
+		}
+		s.ForgetLogin(userID, network, loginID)
+		generation++
+	}
+	ephPublic, key, err := seal.NewEpoch(publicKey)
+	if err != nil {
+		return nil, err
+	}
+	e = &Epoch{Key: key, startedAt: time.Now()}
+	err = s.db.QueryRow(ctx, `
+		insert into key_epochs (user_id, eph_public, login_key_id)
+		select user_id, $2, id from login_keys where id = $1::uuid and active
+		returning id`, keyID, ephPublic).Scan(&e.ID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return s.Current(ctx, userID)
+	} else if err != nil {
+		return nil, err
+	}
+	s.mu.Lock()
+	if s.generation[cacheKey] == generation {
+		s.epochs[cacheKey] = e
+	}
+	s.mu.Unlock()
+	return e, nil
+}
+
 // For gives the ephemeral public keys of the given epochs of one user, keyed by epoch id as text, for a
 // response that contains sealed text (gateway/epochs.ts epochsFor).
 func For(ctx context.Context, db *pgxpool.Pool, userID string, ids []int64) (map[string]string, error) {
@@ -122,4 +189,33 @@ func For(ctx context.Context, db *pgxpool.Pool, userID string, ids []int64) (map
 		out[strconv.FormatInt(id, 10)] = ephPublic
 	}
 	return out, rows.Err()
+}
+
+// ForWithKeys returns the ephemeral public keys and optional login_key_id for the given epoch ids.
+// Callers must have already verified authorization to read the rows referencing these epochs.
+func ForWithKeys(ctx context.Context, db *pgxpool.Pool, ids []int64) (map[string]string, map[string]string, error) {
+	out := map[string]string{}
+	keys := map[string]string{}
+	if len(ids) == 0 {
+		return out, keys, nil
+	}
+	rows, err := db.Query(ctx, `select id, eph_public, login_key_id::text from key_epochs where id = any($1::bigint[])`, ids)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id int64
+		var ephPublic string
+		var keyID *string
+		if err = rows.Scan(&id, &ephPublic, &keyID); err != nil {
+			return nil, nil, err
+		}
+		k := strconv.FormatInt(id, 10)
+		out[k] = ephPublic
+		if keyID != nil && *keyID != "" {
+			keys[k] = *keyID
+		}
+	}
+	return out, keys, rows.Err()
 }

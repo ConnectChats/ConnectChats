@@ -265,3 +265,49 @@ export const attachmentAad = (chatId: string, eventId: string, variant: string) 
 
 /** Binds a voice message's transcript to its message. */
 export const transcriptAad = (chatId: string, eventId: string) => `vtx:${chatId}:${eventId}`
+
+/** Binds a wrapped per-login key to its owner, account and key version. */
+export const loginKeyAad = (ownerId: string, network: string, loginId: string, version: number) => `login-key:${ownerId}:${network}:${loginId}:${version}`
+
+const INVITE_INFO = new TextEncoder().encode("connectchats/share-invite/v1")
+
+async function inviteAesKey(secret: string): Promise<CryptoKey> {
+    const ikm = await subtle().importKey("raw", fromBase64url(secret), "HKDF", false, ["deriveKey"])
+    return subtle().deriveKey({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(), info: INVITE_INFO }, ikm, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"])
+}
+
+/** A random 256-bit secret (base64url) carried in an invite link's fragment (#k=...), never sent to the server. */
+export function generateShareSecret(): string {
+    return toBase64url(crypto.getRandomValues(new Uint8Array(32)))
+}
+
+/** Wraps a key string for a recipient's X25519 public key: "<ephPublic>.<nonce||ct>". */
+export async function wrapKeyForPublicKey(recipientPublicKey: string, aad: string, keyText: string): Promise<string> {
+    const { ephPublic, key } = await newEpoch(recipientPublicKey)
+    const sealed = await seal(key, 0, aad, keyText)
+    return `${ephPublic}.${sealed.d}`
+}
+
+/** Unwraps a key string wrapped by wrapKeyForPublicKey using the recipient's X25519 private data key. */
+export async function unwrapKeyWithPrivateKey(recipientDataKey: string, aad: string, wrapped: string): Promise<string> {
+    const dot = wrapped.indexOf(".")
+    if (dot <= 0 || dot === wrapped.length - 1) throw new Error("malformed wrapped key")
+    const ephPublic = wrapped.slice(0, dot)
+    const d = wrapped.slice(dot + 1)
+    const pub = await publicKeyOf(recipientDataKey)
+    const key = await openEpoch(recipientDataKey, pub, ephPublic)
+    return open(key, aad, { e: 0, d })
+}
+
+/** Wraps a key string with an invite link's random secret (AES-256-GCM). */
+export async function wrapKeyWithSecret(secret: string, aad: string, keyText: string): Promise<string> {
+    const key = await inviteAesKey(secret)
+    const sealed = await seal(key, 0, aad, keyText)
+    return sealed.d
+}
+
+/** Unwraps a key string wrapped by wrapKeyWithSecret. */
+export async function unwrapKeyWithSecret(secret: string, aad: string, wrapped: string): Promise<string> {
+    const key = await inviteAesKey(secret)
+    return open(key, aad, { e: 0, d: wrapped })
+}
