@@ -1,1 +1,3 @@
 node_modules
+selfhost/selfhost
+selfhost/testdata/fuzz/

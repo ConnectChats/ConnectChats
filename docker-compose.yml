@@ -3,7 +3,7 @@
 # Keep ENCRYPTION_SECRET: the stored messages open only with the secret they were stored under.
 services:
   db:
-    image: postgres:17-alpine
+    image: postgres:17-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0
     environment:
       POSTGRES_USER: connectchats
       POSTGRES_PASSWORD: connectchats
