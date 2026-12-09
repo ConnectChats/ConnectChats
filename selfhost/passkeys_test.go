@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 
@@ -188,7 +189,7 @@ func TestPasskeys(t *testing.T) {
 	}
 	srv := httptest.NewServer(routes(store, &Dashboard{auth: auth, passkeys: NewPasskeys(store, auth, ""), store: store, whatsapp: wa, slack: NewSlack(store)}, token, 100))
 	defer srv.Close()
-	srv.URL = strings.Replace(srv.URL, "127.0.0.1", "localhost", 1) // WebAuthn takes a domain, not an IP address
+	srv.URL = localhostURL(srv.URL) // WebAuthn takes a domain, not an address
 
 	owner, phone, stranger := newAuthenticator(t), newAuthenticator(t), newAuthenticator(t)
 	b := newBrowser(t, srv.URL)
@@ -251,4 +252,10 @@ func TestPasskeys(t *testing.T) {
 	if code := newBrowser(t, srv.URL).login(owner); code != 200 {
 		t.Fatalf("sign in with the kept passkey: %d", code)
 	}
+}
+
+// localhostURL gives a test server's URL with its host named localhost.
+func localhostURL(raw string) string {
+	u, _ := url.Parse(raw)
+	return "http://localhost:" + u.Port()
 }

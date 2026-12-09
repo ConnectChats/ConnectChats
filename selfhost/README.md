@@ -79,9 +79,9 @@ This protects a copied database or a lost backup: without `ENCRYPTION_SECRET` th
 
 ## Hosting notes
 
-WhatsApp and Telegram stay connected only while the instance runs, so pick a plan that does not sleep.
+WhatsApp and Telegram stay connected only while the instance runs, so pick hosting that does not sleep.
 
-- **Render**: the Blueprint uses the Starter web service and the Basic database (about $13 a month together). On the free plan the service sleeps when idle and the free database is deleted after 30 days.
+- **Render**: the Blueprint uses the Starter web service and the Basic database (about $13 a month together). On the free tier the service sleeps when idle and the free database is deleted after 30 days.
 - **Heroku**: Basic dyno and Essential Postgres.
 - **DigitalOcean**: replace the two placeholder secrets with long random values (`openssl rand -hex 32`) before deploying.
 - **Railway**: create a project from this repository and add Postgres; [`railway.json`](../railway.json) sets the build. Set the variables above, with `DATABASE_URL` referencing the database.

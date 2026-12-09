@@ -70,7 +70,7 @@ func TestDashboardSlackMCP(t *testing.T) {
 	slack.apiBase = api.URL
 	srv := httptest.NewServer(routes(store, &Dashboard{auth: auth, passkeys: NewPasskeys(store, auth, ""), store: store, whatsapp: wa, slack: slack}, token, 100))
 	defer srv.Close()
-	srv.URL = strings.Replace(srv.URL, "127.0.0.1", "localhost", 1) // WebAuthn takes a domain, not an IP address
+	srv.URL = localhostURL(srv.URL) // WebAuthn takes a domain, not an address
 
 	jar, _ := cookiejar.New(nil)
 	client := &http.Client{Jar: jar}
@@ -146,7 +146,6 @@ func TestDashboardSlackMCP(t *testing.T) {
 		req, _ := http.NewRequest(http.MethodPost, srv.URL+path, bytes.NewReader(body))
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("Accept", "application/json, text/event-stream")
-		req.Header.Set("MCP-Protocol-Version", "2025-06-18")
 		if auth != "" {
 			req.Header.Set("Authorization", "Bearer "+auth)
 		}

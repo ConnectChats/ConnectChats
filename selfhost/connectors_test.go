@@ -17,7 +17,7 @@ func TestWhatsAppText(t *testing.T) {
 		"[photo] the view":          {ImageMessage: &waE2E.ImageMessage{Caption: proto.String("the view")}},
 		"[photo]":                   {ImageMessage: &waE2E.ImageMessage{}},
 		"[voice message]":           {AudioMessage: &waE2E.AudioMessage{PTT: proto.Bool(true)}},
-		"[file plan.pdf] read this": {DocumentMessage: &waE2E.DocumentMessage{FileName: proto.String("plan.pdf"), Caption: proto.String("read this")}},
+		"[file trip.pdf] read this": {DocumentMessage: &waE2E.DocumentMessage{FileName: proto.String("trip.pdf"), Caption: proto.String("read this")}},
 		"[poll: Where?]":            {PollCreationMessageV3: &waE2E.PollCreationMessage{Name: proto.String("Where?")}},
 		"":                          {ReactionMessage: &waE2E.ReactionMessage{Text: proto.String("👍")}},
 	}
