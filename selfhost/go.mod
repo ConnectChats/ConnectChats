@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	github.com/ConnectChats/ConnectChats/go v0.0.0
-	github.com/fxamacker/cbor/v2 v2.9.4
+	github.com/fxamacker/cbor/v2 v2.10.0
 	github.com/go-webauthn/webauthn v0.18.2
 	github.com/gotd/td v0.179.0
 	github.com/jackc/pgx/v5 v5.13.0
