@@ -1,18 +1,10 @@
 # Search and summarize your chats in ChatGPT, Gemini, or Claude Code
 
-[![CI](https://github.com/ConnectChats/ConnectChats/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ConnectChats/ConnectChats/actions/workflows/ci.yml)
-[![Attested builds](https://github.com/ConnectChats/ConnectChats/actions/workflows/attest.yml/badge.svg?branch=main)](https://github.com/ConnectChats/ConnectChats/attestations)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ConnectChats/ConnectChats/badge)](https://scorecard.dev/viewer/?uri=github.com/ConnectChats/ConnectChats)
-[![Go version](https://img.shields.io/github/go-mod/go-version/ConnectChats/ConnectChats?filename=go%2Fgo.mod&logo=go&logoColor=white)](go/go.mod)
-[![TypeScript](https://img.shields.io/badge/TypeScript-WebCrypto-3178C6?logo=typescript&logoColor=white)](crypto.ts)
-[![Encryption](https://img.shields.io/badge/encryption-X25519%20%C2%B7%20AES--256--GCM-2ea44f?logo=letsencrypt&logoColor=white)](#how-it-works)
-[![License: MIT and AGPL-3.0](https://img.shields.io/badge/license-MIT%20%7C%20AGPL--3.0-blue)](#license)
-
-[![GitHub stars](https://img.shields.io/github/stars/ConnectChats/ConnectChats?logo=github)](https://github.com/ConnectChats/ConnectChats/stargazers)
-[![Last commit](https://img.shields.io/github/last-commit/ConnectChats/ConnectChats)](https://github.com/ConnectChats/ConnectChats/commits/main)
-[![Commit activity](https://img.shields.io/github/commit-activity/m/ConnectChats/ConnectChats)](https://github.com/ConnectChats/ConnectChats/pulse)
-[![Website](https://img.shields.io/website?url=https%3A%2F%2Fconnectchats.com&label=connectchats.com)](https://connectchats.com)
-
+[![CI](https://img.shields.io/github/actions/workflow/status/ConnectChats/ConnectChats/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/ConnectChats/ConnectChats/actions/workflows/ci.yml)
+[![Attested builds](https://img.shields.io/github/actions/workflow/status/ConnectChats/ConnectChats/attest.yml?branch=main&style=flat-square&label=Attested)](https://github.com/ConnectChats/ConnectChats/attestations)
+[![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/ConnectChats/ConnectChats?style=flat-square&label=OpenSSF)](https://scorecard.dev/viewer/?uri=github.com/ConnectChats/ConnectChats)
+[![Encryption](https://img.shields.io/badge/Encryption-X25519%20%C2%B7%20AES--256--GCM-2ea44f?style=flat-square)](#how-it-works)
+[![License: MIT and AGPL-3.0](https://img.shields.io/badge/License-MIT%20%7C%20AGPL--3.0-0969da?style=flat-square)](#license)
 
 ConnectChats is a plugin for your AI assistant. Link WhatsApp, Telegram, or Slack, choose which chats to share, and ask what you missed. Your assistant can find a decision buried in a group chat or draft a reply for you to approve.
 
