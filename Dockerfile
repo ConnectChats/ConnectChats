@@ -13,7 +13,7 @@ RUN git init -q . && git fetch -q --depth 1 https://github.com/signalapp/libsign
 RUN --mount=type=cache,target=/usr/local/cargo/registry --mount=type=cache,target=/libsignal/target \
     cargo build -p libsignal-ffi --profile=release && cp target/release/libsignal_ffi.a /libsignal_ffi.a
 
-FROM golang:1.26-bookworm@sha256:3b99e9aac875be108f84977411858dff8155b1ee26f154a4c025139f7b3353ff AS build
+FROM golang:1.27-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS build
 WORKDIR /src
 COPY go/ go/
 COPY selfhost/ selfhost/
