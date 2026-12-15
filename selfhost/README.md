@@ -111,9 +111,14 @@ The deploy buttons start the image the release workflow publishes to `ghcr.io/co
 
 - **Render**: the Blueprint uses the Starter web service and the Basic database (about $13 a month together). On the free tier the service sleeps when idle and the free database is deleted after 30 days.
 - **Heroku**: Basic dyno and Essential Postgres.
-- **DigitalOcean**: when you create the app, enter long random values (`openssl rand -hex 32`) for `ENCRYPTION_SECRET` and `ACCESS_TOKEN`. If App Platform doesn't ask for them, add them under the app's Settings, Environment Variables: the instance does not start without them.
+- **DigitalOcean**: when you create the app, enter long random values (`openssl rand -hex 32`) for `ENCRYPTION_SECRET` and `ACCESS_TOKEN`. If App Platform doesn't ask for them, add them to the `web` component (the app's Settings → `web` → Environment Variables): the instance does not start without them. Set them there and not for the whole app, since the component's own values win.
 
-  Earlier versions of the DigitalOcean template filled both with placeholder text, which is public. The instance refuses to start with those values. If yours has them, set `ACCESS_TOKEN` to a new random value and give it to your AI app; set `ENCRYPTION_SECRET` to a new random value and `PREVIOUS_ENCRYPTION_SECRET` to the old placeholder, so the stored messages move to the new secret. Then, in the dashboard's Passkeys section, delete any passkey you don't recognize.
+  Earlier versions of the DigitalOcean template filled both with placeholder text, which is public. The instance refuses to start with those values. If yours ran with them, anyone who found its address could read its messages through the AI endpoint or sign in to the dashboard. To secure it:
+
+  1. On the `web` component, set `ACCESS_TOKEN` and `ENCRYPTION_SECRET` to new random values, and `PREVIOUS_ENCRYPTION_SECRET` to the old placeholder, `replace-with-a-long-random-secret`. The stored messages move to the new secret.
+  2. Sign in to the dashboard. Remove any passkey you don't recognize, and check that every linked chat account is yours.
+  3. Set `ENCRYPTION_SECRET` to another new random value, and `PREVIOUS_ENCRYPTION_SECRET` to the one from step 1. This signs out everyone who is still signed in, which removing a passkey does not do.
+  4. Sign in again and check the passkeys once more. Then give your AI app the new `ACCESS_TOKEN`.
 - **Railway**: create a project from this repository and add Postgres; [`railway.json`](../railway.json) sets the build. Set the variables above, with `DATABASE_URL` referencing the database.
 - **Your machine**:
 
