@@ -5,7 +5,10 @@
 // Configuration, all from the environment:
 //
 //	DATABASE_URL        Postgres connection string (required)
-//	ENCRYPTION_SECRET   wraps the data key and connector credentials; at least 16 characters; never change it (required)
+//	ENCRYPTION_SECRET   wraps the data key and connector credentials; at least 16 characters; to change it, set
+//	                    PREVIOUS_ENCRYPTION_SECRET to the one before (required)
+//	PREVIOUS_ENCRYPTION_SECRET
+//	                    the ENCRYPTION_SECRET before a change: the next start moves what it wrapped to the new one
 //	ACCESS_TOKEN        authorizes AI apps at /mcp, and makes the dashboard's first passkey (or a new one when all
 //	                    are lost); at least 16 characters (required)
 //	TELEGRAM_API_ID     from https://my.telegram.org; with TELEGRAM_API_HASH, enables the Telegram connector
@@ -25,6 +28,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -56,13 +60,11 @@ func run() error {
 	defer stop()
 
 	dbURL, secret, token := env("DATABASE_URL"), env("ENCRYPTION_SECRET"), env("ACCESS_TOKEN")
-	switch {
-	case dbURL == "":
+	if dbURL == "" {
 		return errors.New("DATABASE_URL is not set")
-	case len(secret) < 16:
-		return errors.New("ENCRYPTION_SECRET must be set, at least 16 characters")
-	case len(token) < 16:
-		return errors.New("ACCESS_TOKEN must be set, at least 16 characters")
+	}
+	if err := checkSecrets(secret, token); err != nil {
+		return err
 	}
 	publicURL := strings.TrimRight(env("PUBLIC_URL", "RENDER_EXTERNAL_URL", "APP_URL"), "/")
 	port := env("PORT")
@@ -79,7 +81,7 @@ func run() error {
 		return err
 	}
 	defer db.Close()
-	store, err := OpenStore(ctx, db, secret)
+	store, err := openStoreRotating(ctx, db, secret, env("PREVIOUS_ENCRYPTION_SECRET"))
 	if err != nil {
 		return err
 	}
@@ -119,6 +121,30 @@ func run() error {
 	slog.Info("listening", "port", port, "telegram", telegram != nil, "bridges", len(bridges.All()))
 	if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
 		return err
+	}
+	return nil
+}
+
+// placeholders are values that earlier versions of the DigitalOcean deploy template (.do/deploy.template.yaml)
+// filled in for the two secrets. They are public, so an instance that runs with one has no secret at all.
+var placeholders = []string{"replace-with-a-long-random-secret", "replace-with-a-long-random-token"}
+
+func isPlaceholder(v string) bool { return slices.Contains(placeholders, strings.ToLower(v)) }
+
+// checkSecrets refuses a missing or short ENCRYPTION_SECRET or ACCESS_TOKEN, and a public placeholder.
+func checkSecrets(secret, token string) error {
+	switch {
+	case len(secret) < 16:
+		return errors.New("ENCRYPTION_SECRET must be set, at least 16 characters")
+	case len(token) < 16:
+		return errors.New("ACCESS_TOKEN must be set, at least 16 characters")
+	case isPlaceholder(secret):
+		return errors.New("ENCRYPTION_SECRET is a public placeholder: set a long random value, such as the output of " +
+			"`openssl rand -hex 32`. If this instance already stores messages, also set PREVIOUS_ENCRYPTION_SECRET to " +
+			"the placeholder, so they move to the new secret")
+	case isPlaceholder(token):
+		return errors.New("ACCESS_TOKEN is a public placeholder: set a long random value, such as the output of " +
+			"`openssl rand -hex 32`, and give your AI app the new one")
 	}
 	return nil
 }

@@ -21,14 +21,14 @@ spec:
         - key: PUBLIC_URL
           scope: RUN_TIME
           value: ${APP_URL}
+        # No value on purpose: App Platform asks for both when the app is created. Enter long random values, such
+        # as the output of `openssl rand -hex 32`. The instance does not start without them, or with a placeholder.
         - key: ENCRYPTION_SECRET
           scope: RUN_TIME
           type: SECRET
-          value: "replace-with-a-long-random-secret"
         - key: ACCESS_TOKEN
           scope: RUN_TIME
           type: SECRET
-          value: "replace-with-a-long-random-token"
         - key: TELEGRAM_API_ID
           scope: RUN_TIME
           value: ""

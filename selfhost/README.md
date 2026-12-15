@@ -86,7 +86,8 @@ All three only read. Nothing is ever sent from your accounts.
 | Variable | |
 |---|---|
 | `DATABASE_URL` | Postgres connection string. Required. |
-| `ENCRYPTION_SECRET` | Wraps the data key and the stored Telegram session and Slack token. At least 16 characters. Required. **Never change it**: what is stored opens only with the secret it was stored under. |
+| `ENCRYPTION_SECRET` | Wraps the data key and the stored Telegram session and Slack token. At least 16 characters. Required. **Don't change it on its own**: what is stored opens only with the secret it was stored under. To change it, set `PREVIOUS_ENCRYPTION_SECRET` too. |
+| `PREVIOUS_ENCRYPTION_SECRET` | The `ENCRYPTION_SECRET` before a change. On the next start the instance moves what it wrapped to the new secret, and logs that this can be removed. |
 | `ACCESS_TOKEN` | Authorizes AI apps at `/mcp`, and makes the dashboard's first passkey (or a new one when all are lost). At least 16 characters. Required. |
 | `TELEGRAM_API_ID`, `TELEGRAM_API_HASH` | From [my.telegram.org](https://my.telegram.org/apps). Without them the Telegram card says how to get them. |
 | `PUBLIC_URL` | The app's URL, for the addresses the dashboard shows. Render's `RENDER_EXTERNAL_URL` and DigitalOcean's `APP_URL` are read when it is not set; otherwise the request's host is used. |
@@ -110,7 +111,9 @@ The deploy buttons start the image the release workflow publishes to `ghcr.io/co
 
 - **Render**: the Blueprint uses the Starter web service and the Basic database (about $13 a month together). On the free tier the service sleeps when idle and the free database is deleted after 30 days.
 - **Heroku**: Basic dyno and Essential Postgres.
-- **DigitalOcean**: replace the two placeholder secrets with long random values (`openssl rand -hex 32`) before deploying.
+- **DigitalOcean**: when you create the app, enter long random values (`openssl rand -hex 32`) for `ENCRYPTION_SECRET` and `ACCESS_TOKEN`. If App Platform doesn't ask for them, add them under the app's Settings, Environment Variables: the instance does not start without them.
+
+  Earlier versions of the DigitalOcean template filled both with placeholder text, which is public. The instance refuses to start with those values. If yours has them, set `ACCESS_TOKEN` to a new random value and give it to your AI app; set `ENCRYPTION_SECRET` to a new random value and `PREVIOUS_ENCRYPTION_SECRET` to the old placeholder, so the stored messages move to the new secret. Then, in the dashboard's Passkeys section, delete any passkey you don't recognize.
 - **Railway**: create a project from this repository and add Postgres; [`railway.json`](../railway.json) sets the build. Set the variables above, with `DATABASE_URL` referencing the database.
 - **Your machine**:
 

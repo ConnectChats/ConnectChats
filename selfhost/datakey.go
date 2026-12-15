@@ -25,6 +25,8 @@ const serverKeyInfo = "connectchats/server-key/v1"
 
 var b64 = base64.RawURLEncoding
 
+var errWrongSecret = errors.New("the data key does not open with this ENCRYPTION_SECRET: if you changed it, set PREVIOUS_ENCRYPTION_SECRET to the one before")
+
 func serverAEAD(secret string) (cipher.AEAD, error) {
 	if len(secret) < 16 {
 		return nil, errors.New("ENCRYPTION_SECRET must be at least 16 characters")
@@ -48,20 +50,27 @@ func newDataKey(secret, userID string) (publicKey, wrapped string, err error) {
 	if err != nil {
 		return "", "", err
 	}
+	if wrapped, err = wrapDataKey(secret, userID, priv); err != nil {
+		return "", "", err
+	}
+	return b64.EncodeToString(priv.PublicKey().Bytes()), wrapped, nil
+}
+
+// wrapDataKey wraps a data key's private half under a key derived from secret.
+func wrapDataKey(secret, userID string, priv *ecdh.PrivateKey) (string, error) {
 	pkcs8, err := x509.MarshalPKCS8PrivateKey(priv)
 	if err != nil {
-		return "", "", err
+		return "", err
 	}
 	aead, err := serverAEAD(secret)
 	if err != nil {
-		return "", "", err
+		return "", err
 	}
 	nonce := make([]byte, 12, 12+len(pkcs8)+aead.Overhead())
 	if _, err = rand.Read(nonce); err != nil {
-		return "", "", err
+		return "", err
 	}
-	blob := aead.Seal(nonce, nonce, pkcs8, serverKeyAAD(userID))
-	return b64.EncodeToString(priv.PublicKey().Bytes()), b64.EncodeToString(blob), nil
+	return b64.EncodeToString(aead.Seal(nonce, nonce, pkcs8, serverKeyAAD(userID))), nil
 }
 
 // unwrapDataKey opens what newDataKey wrapped, giving the raw 32-byte private key that seal.OpenEpoch takes.
@@ -79,7 +88,7 @@ func unwrapDataKey(secret, userID, wrapped string) ([]byte, error) {
 	}
 	pkcs8, err := aead.Open(nil, blob[:12], blob[12:], serverKeyAAD(userID))
 	if err != nil {
-		return nil, errors.New("the data key does not open with this ENCRYPTION_SECRET: was the secret changed?")
+		return nil, errWrongSecret
 	}
 	parsed, err := x509.ParsePKCS8PrivateKey(pkcs8)
 	if err != nil {
