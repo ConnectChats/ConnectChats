@@ -1,5 +1,7 @@
 # ConnectChats self-hosted
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-connectchats-connectchats-cab47da5/badge.svg)](https://www.tensorblock.co/mcp/servers/github-connectchats-connectchats-cab47da5)
+
 ConnectChats on your own server. Link **WhatsApp, Telegram, Slack, Discord, Signal, Instagram, Messenger, X, Bluesky, Google Messages, LinkedIn and LINE**; their messages are stored encrypted with the [encryption core](../README.md#how-it-works) in this repository, and your AI app (Claude, ChatGPT, Gemini, Cursor…) lists, reads and searches them over MCP.
 
 One image and a Postgres database. The [deploy buttons](../README.md#host-it-yourself-in-one-click) start both.
