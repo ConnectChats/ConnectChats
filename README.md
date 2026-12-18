@@ -18,6 +18,7 @@ ConnectChats is a plugin for your AI assistant. Link WhatsApp, Telegram, or Slac
   <a href="https://render.com/deploy?repo=https://github.com/ConnectChats/ConnectChats"><img src="docs/images/deploy-render.svg" alt="Deploy to Render" height="32"></a>
   <a href="https://www.heroku.com/deploy?template=https://github.com/ConnectChats/ConnectChats"><img src="docs/images/deploy-heroku.svg" alt="Deploy to Heroku" height="32"></a>
   <a href="https://cloud.digitalocean.com/apps/new?repo=https://github.com/ConnectChats/ConnectChats/tree/main"><img src="docs/images/deploy-digitalocean.svg" alt="Deploy to DigitalOcean" height="32"></a>
+  <a href="https://railway.com/deploy/connectchats"><img src="https://railway.com/button.svg" alt="Deploy on Railway" height="32"></a>
   <a href="https://codespaces.new/ConnectChats/ConnectChats?quickstart=1"><img src="https://github.com/codespaces/badge.svg" alt="Open in GitHub Codespaces" height="32"></a>
 </p>
 
