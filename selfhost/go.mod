@@ -6,7 +6,7 @@ require (
 	github.com/ConnectChats/ConnectChats/go v0.0.0
 	github.com/fxamacker/cbor/v2 v2.10.0
 	github.com/go-webauthn/webauthn v0.18.2
-	github.com/gotd/td v0.179.0
+	github.com/gotd/td v0.180.0
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e
