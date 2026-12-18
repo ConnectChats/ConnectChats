@@ -8,7 +8,7 @@ One image and a Postgres database. The [deploy buttons](../README.md#host-it-you
 
 Open the app's URL and create your passkey. The dashboard signs in with passkeys only: your fingerprint, face or device PIN.
 
-To make sure the first passkey is yours, and not made by someone who found the address before you, creating it asks once for the `ACCESS_TOKEN` from your hosting dashboard (Render: Environment; Heroku: Settings → Config Vars; DigitalOcean: the value you entered). Add a passkey on each device you use from the Passkeys section. If you lose them all, **Lost your passkey?** on the sign-in page makes a new one with the token.
+To make sure the first passkey is yours, and not made by someone who found the address before you, creating it asks once for the `ACCESS_TOKEN` from your hosting dashboard (Render: Environment; Heroku: Settings → Config Vars; DigitalOcean: the value you entered; Railway: the service's Variables). Add a passkey on each device you use from the Passkeys section. If you lose them all, **Lost your passkey?** on the sign-in page makes a new one with the token.
 
 Passkeys need the instance to be opened by its domain name over https, or on `localhost`; the hosting platforms above give you an https address.
 
@@ -119,7 +119,7 @@ The deploy buttons start the image the release workflow publishes to `ghcr.io/co
   2. Sign in to the dashboard. Remove any passkey you don't recognize, and check that every linked chat account is yours.
   3. Set `ENCRYPTION_SECRET` to another new random value, and `PREVIOUS_ENCRYPTION_SECRET` to the one from step 1. This signs out everyone who is still signed in, which removing a passkey does not do.
   4. Sign in again and check the passkeys once more. Then give your AI app the new `ACCESS_TOKEN`.
-- **Railway**: create a project from this repository and add Postgres; [`railway.json`](../railway.json) sets the build. Set the variables above, with `DATABASE_URL` referencing the database.
+- **Railway**: the [template](https://railway.com/deploy/connectchats) starts the published image with a Postgres database, generates `ENCRYPTION_SECRET` and `ACCESS_TOKEN`, and sets `PUBLIC_URL` to the Railway domain. Find `ACCESS_TOKEN` under the ConnectChats service's Variables. To build from source instead, create a project from this repository and add Postgres; [`railway.json`](../railway.json) sets the build. Set the variables above, with `DATABASE_URL` referencing the database.
 - **Your machine**:
 
   ```sh
