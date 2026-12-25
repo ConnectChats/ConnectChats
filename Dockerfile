@@ -5,7 +5,7 @@
 
 # Signal's protocol library, which the Signal bridge links: the commit mautrix-signal v0.2611.0 pins as its
 # libsignal submodule (the Go bindings accept no other version).
-FROM rust:1-bookworm@sha256:e8e9a26557403bec5a37ba8b0c3f57ec0992f984ade7dee820071ab418a86b85 AS libsignal
+FROM rust:1-bookworm@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d AS libsignal
 RUN apt-get update && apt-get install -y --no-install-recommends cmake clang libclang-dev protobuf-compiler libprotobuf-dev git && rm -rf /var/lib/apt/lists/*
 ARG LIBSIGNAL_COMMIT=904c8dc8216073b078a5f2f5090e3da8382e6a92
 WORKDIR /libsignal
@@ -13,7 +13,7 @@ RUN git init -q . && git fetch -q --depth 1 https://github.com/signalapp/libsign
 RUN --mount=type=cache,target=/usr/local/cargo/registry --mount=type=cache,target=/libsignal/target \
     cargo build -p libsignal-ffi --profile=release && cp target/release/libsignal_ffi.a /libsignal_ffi.a
 
-FROM golang:1.26-bookworm@sha256:3b99e9aac875be108f84977411858dff8155b1ee26f154a4c025139f7b3353ff AS build
+FROM golang:1.27-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e AS build
 WORKDIR /src
 COPY go/ go/
 COPY selfhost/ selfhost/
