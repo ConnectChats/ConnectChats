@@ -1,6 +1,6 @@
 module github.com/ConnectChats/ConnectChats/selfhost
 
-go 1.26.0
+go 1.27.0
 
 require (
 	github.com/ConnectChats/ConnectChats/go v0.0.0
