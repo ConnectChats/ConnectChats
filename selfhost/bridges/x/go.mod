@@ -16,7 +16,7 @@ require (
 	filippo.io/edwards25519 v1.2.0 // indirect
 	github.com/ConnectChats/ConnectChats/go v0.0.0 // indirect
 	github.com/PuerkitoBio/goquery v1.14.0 // indirect
-	github.com/andybalholm/brotli v1.2.2 // indirect
+	github.com/andybalholm/brotli v1.2.7 // indirect
 	github.com/andybalholm/cascadia v1.3.5 // indirect
 	github.com/apache/thrift v0.25.0 // indirect
 	github.com/bwesterb/go-ristretto v1.2.4 // indirect
