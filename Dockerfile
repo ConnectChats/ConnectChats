@@ -5,7 +5,7 @@
 
 # Signal's protocol library, which the Signal bridge links: the commit mautrix-signal v0.2611.0 pins as its
 # libsignal submodule (the Go bindings accept no other version).
-FROM rust:1-bookworm@sha256:ee8a3230f0354f37138a93947f3e75893448215e160623e125340aa2da114b1d AS libsignal
+FROM rust:1-bookworm@sha256:2c873f08f668851095c2df73442a1a3097ba696d5a3ad46b05b52b69cf6b2e19 AS libsignal
 RUN apt-get update && apt-get install -y --no-install-recommends cmake clang libclang-dev protobuf-compiler libprotobuf-dev git && rm -rf /var/lib/apt/lists/*
 ARG LIBSIGNAL_COMMIT=904c8dc8216073b078a5f2f5090e3da8382e6a92
 WORKDIR /libsignal
