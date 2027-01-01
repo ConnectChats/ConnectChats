@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -83,6 +84,39 @@ func TestSlackParts(t *testing.T) {
 	}
 	if got := tsTime("1765000000.000123"); !got.Equal(time.Unix(1765000000, 123000)) {
 		t.Errorf("tsTime = %v", got)
+	}
+}
+
+// The page walker follows the cursor to the end, however many pages there are, and a cursor that comes
+// back twice is an error instead of a loop.
+func TestSlackEachPage(t *testing.T) {
+	const pages = 25 // more than the ten pages the history sync used to stop at
+	var got []int
+	err := slackEachPage(func(cursor string) ([]int, string, error) {
+		page := 0
+		if cursor != "" {
+			page, _ = strconv.Atoi(cursor)
+		}
+		next := ""
+		if page+1 < pages {
+			next = strconv.Itoa(page + 1)
+		}
+		return []int{page}, next, nil
+	}, func(item int) error {
+		got = append(got, item)
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != pages || got[0] != 0 || got[pages-1] != pages-1 {
+		t.Fatalf("walked %v, want every page 0..%d", got, pages-1)
+	}
+	err = slackEachPage(func(cursor string) ([]int, string, error) {
+		return []int{1}, "again", nil
+	}, func(item int) error { return nil })
+	if err == nil {
+		t.Fatal("a repeating cursor was not an error")
 	}
 }
 
