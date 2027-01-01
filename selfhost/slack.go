@@ -317,6 +317,33 @@ func (s *Slack) sync(ctx context.Context, token string) (int, error) {
 	return stored, nil
 }
 
+// slackEachPage walks a cursor-paginated Slack method to its end, handing each item to handle as its page
+// arrives, so a long history is never held whole in memory. A cursor that comes back twice is an error
+// rather than a loop: the caller leaves its watermark where it was and the next sync retries.
+func slackEachPage[T any](fetch func(cursor string) ([]T, string, error), handle func(T) error) error {
+	seen := map[string]bool{}
+	cursor := ""
+	for {
+		if seen[cursor] {
+			return errors.New("slack: pagination cursor did not advance")
+		}
+		seen[cursor] = true
+		items, next, err := fetch(cursor)
+		if err != nil {
+			return err
+		}
+		for _, item := range items {
+			if err := handle(item); err != nil {
+				return err
+			}
+		}
+		if next == "" {
+			return nil
+		}
+		cursor = next
+	}
+}
+
 func (s *Slack) syncConversation(ctx context.Context, token string, c slackConversation) (int, error) {
 	key := "slack_oldest:" + c.ID
 	oldest, err := s.store.Setting(ctx, key)
@@ -326,54 +353,58 @@ func (s *Slack) syncConversation(ctx context.Context, token string, c slackConve
 	if oldest == "" {
 		oldest = strconv.FormatInt(time.Now().Add(-slackFirstSync).Unix(), 10) + ".000000"
 	}
-	var msgs []slackMessage
-	cursor := ""
-	for pages := 0; pages < 10; pages++ {
+	title, kind := s.title(c)
+	newest, stored := oldest, 0
+	store := func(m slackMessage) error {
+		if tsAfter(m.TS, newest) {
+			newest = m.TS
+		}
+		in, ok := s.incoming(c.ID, title, kind, m)
+		if !ok {
+			return nil
+		}
+		if err := s.store.Save(ctx, in); err != nil {
+			return err
+		}
+		stored++
+		return nil
+	}
+	// Every page of the history since the watermark, however many there are: history comes back newest
+	// first, so stopping early and then advancing the watermark would skip the older messages for good.
+	// Replies of threads that started in this batch are gathered on the way and read after it.
+	var parents []slackMessage
+	err = slackEachPage(func(cursor string) ([]slackMessage, string, error) {
 		var page struct {
 			slackPage
 			Messages []slackMessage `json:"messages"`
 		}
-		if err := s.call(ctx, token, "conversations.history", url.Values{"channel": {c.ID}, "oldest": {oldest}, "limit": {"200"}, "cursor": {cursor}}, &page); err != nil {
-			return 0, err
+		err := s.call(ctx, token, "conversations.history", url.Values{"channel": {c.ID}, "oldest": {oldest}, "limit": {"200"}, "cursor": {cursor}}, &page)
+		return page.Messages, page.Meta.NextCursor, err
+	}, func(m slackMessage) error {
+		if m.ReplyCount > 0 {
+			parents = append(parents, m)
 		}
-		msgs = append(msgs, page.Messages...)
-		if cursor = page.Meta.NextCursor; cursor == "" {
-			break
-		}
+		return store(m)
+	})
+	if err != nil {
+		return stored, err
 	}
-	// Replies of threads that started in this batch.
-	var replies []slackMessage
-	for _, m := range msgs {
-		if m.ReplyCount == 0 {
-			continue
-		}
-		var page struct {
-			Messages []slackMessage `json:"messages"`
-		}
-		if err := s.call(ctx, token, "conversations.replies", url.Values{"channel": {c.ID}, "ts": {m.TS}, "oldest": {oldest}, "limit": {"200"}}, &page); err != nil {
-			return 0, err
-		}
-		for _, r := range page.Messages {
-			if r.TS != m.TS {
-				replies = append(replies, r)
+	for _, parent := range parents {
+		err = slackEachPage(func(cursor string) ([]slackMessage, string, error) {
+			var page struct {
+				slackPage
+				Messages []slackMessage `json:"messages"`
 			}
-		}
-	}
-	msgs = append(msgs, replies...)
-
-	title, kind := s.title(c)
-	newest, stored := oldest, 0
-	for _, m := range msgs {
-		in, ok := s.incoming(c.ID, title, kind, m)
-		if !ok {
-			continue
-		}
-		if err := s.store.Save(ctx, in); err != nil {
+			err := s.call(ctx, token, "conversations.replies", url.Values{"channel": {c.ID}, "ts": {parent.TS}, "oldest": {oldest}, "limit": {"200"}, "cursor": {cursor}}, &page)
+			return page.Messages, page.Meta.NextCursor, err
+		}, func(r slackMessage) error {
+			if r.TS == parent.TS {
+				return nil
+			}
+			return store(r)
+		})
+		if err != nil {
 			return stored, err
-		}
-		stored++
-		if tsAfter(m.TS, newest) {
-			newest = m.TS
 		}
 	}
 	if newest != oldest {
